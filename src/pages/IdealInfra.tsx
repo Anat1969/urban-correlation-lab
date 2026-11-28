@@ -1,109 +1,231 @@
 import { useMemo, useState } from "react";
 import { BackButton } from "../components/Shell";
 import { Button, QA } from "../components/ui";
-import { DOMAINS, buildEdges, domainName, narrate, triangles } from "../data/infra";
+import { DOMAINS, buildEdges, domainName, narrate, triangles, type Edge } from "../data/infra";
+import { CATEGORY_COLOR, CATEGORY_LABEL, DOMAIN_CATEGORY, circleLayout } from "../data/infra-visual";
 
-// מצב אידיאלי של התשתיות: שאלות לבדיקה לכל תחום, מטריצת ממשקים, זוגות ושלשות עם סיפור.
-// אין כאן כללי אצבע מאומתים. מה שמוצג מסומן לפי מקורו.
+// מצב אידיאלי של התשתיות. לחיצה על שילוב בטבלה או בגרף פותחת פרטים בצד המסך.
+// כל מה שמוצג מסומן לפי מקורו: docs/02 בלבד, שאלות לבדיקה ולא כללי אצבע מאומתים.
 export function IdealInfra() {
   const edges = useMemo(() => buildEdges(), []);
   const tris = useMemo(() => triangles(edges), [edges]);
-  const [pair, setPair] = useState<[string, string] | null>(null);
+  const ids = DOMAINS.map((d) => d.id);
+  const pos = useMemo(() => circleLayout(ids, 190, 250, 250), [ids]);
+  const [sel, setSel] = useState<[string, string] | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
+  const [triIdx, setTriIdx] = useState<number | null>(null);
 
-  const shownDomains = focus ? DOMAINS.filter((d) => d.id === focus) : DOMAINS;
-  const pairEdge = pair ? edges.find((e) => [e.a, e.b].sort().join("|") === [...pair].sort().join("|")) : undefined;
+  const findEdge = (a: string, b: string): Edge | undefined =>
+    edges.find((e) => [e.a, e.b].sort().join("|") === [a, b].sort().join("|"));
+  const selEdge = sel ? findEdge(sel[0], sel[1]) : undefined;
+  const activeTri = triIdx !== null ? tris[triIdx] : null;
+  const isHighlighted = (e: Edge) =>
+    (activeTri && activeTri.includes(e.a) && activeTri.includes(e.b)) ||
+    (sel && [e.a, e.b].sort().join("|") === [...sel].sort().join("|")) ||
+    false;
 
-  const cell = (a: string, b: string) => {
+  const cellMark = (a: string, b: string) => {
     if (a === b) return "";
-    const e = edges.find((x) => [x.a, x.b].sort().join("|") === [a, b].sort().join("|"));
+    const e = findEdge(a, b);
     if (!e) return "";
-    return e.declaredBy === "שניהם" ? "ד" : "ח";
+    return e.declaredBy === "שניהם" ? "הדדי" : "חד";
+  };
+
+  const pick = (a: string, b: string) => {
+    setSel([a, b]);
+    setTriIdx(null);
   };
 
   return (
     <section className="space-y-8">
       <BackButton />
-      <h1 className="text-2xl font-bold">מצב אידיאלי של התשתיות</h1>
-      <p className="text-sm text-[var(--color-gray)]">
-        מקור: docs/02 (זרע מחקר). שאלות לבדיקה, לא כללי אצבע מאומתים. ממשקים כפי שהוצהרו במסמך.
-        "ד" = הדדי (שני התחומים מצהירים). "ח" = חד-צדדי (רק אחד מצהיר).
-      </p>
-
-      <div className="space-y-3">
-        <h2 className="font-medium">1. שאלות לבדיקה לכל תשתית</h2>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="סינון תחום">
-          <Button variant={focus === null ? "primary" : "secondary"} aria-pressed={focus === null} onClick={() => setFocus(null)}>הכול</Button>
-          {DOMAINS.map((d) => (
-            <Button key={d.id} variant={focus === d.id ? "primary" : "secondary"} aria-pressed={focus === d.id} onClick={() => setFocus(d.id)}>{d.name}</Button>
+      <header className="space-y-2">
+        <h1 className="text-2xl font-bold">מצב אידיאלי של התשתיות</h1>
+        <p className="text-sm text-[var(--gray-4)]">
+          <span className="insight">שאלות לבדיקה, לא כללי אצבע מאומתים.</span> מקור: docs/02 (זרע מחקר). כל שילוב מוצג כמו שהוצהר במסמך.
+        </p>
+        <div className="flex flex-wrap gap-3 text-xs" aria-label="מקרא צבעים">
+          {(Object.keys(CATEGORY_LABEL) as (keyof typeof CATEGORY_LABEL)[]).map((c) => (
+            <span key={c} className="flex items-center gap-1">
+              <span className="inline-block h-2 w-4" style={{ background: CATEGORY_COLOR[c] }} aria-hidden="true" />
+              {CATEGORY_LABEL[c]}
+            </span>
           ))}
         </div>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-8">
+          <div className="space-y-2">
+            <h2 className="font-medium">1. גרף הממשקים</h2>
+            <p className="text-xs text-[var(--gray-4)]">קו מלא = הדדי. קו מקווקו = חד-צדדי. לחיצה על תחום מציגה את הקשרים שלו.</p>
+            <svg viewBox="0 0 500 500" className="w-full max-w-[520px] rise" role="img" aria-label="גרף ממשקים בין תשתיות">
+              {edges.map((e) => {
+                const A = pos[e.a];
+                const B = pos[e.b];
+                const on = isHighlighted(e);
+                return (
+                  <line
+                    key={`${e.a}-${e.b}`}
+                    x1={A.x}
+                    y1={A.y}
+                    x2={B.x}
+                    y2={B.y}
+                    stroke={on ? "var(--color-burgundy)" : "var(--gray-3)"}
+                    strokeWidth={on ? 3 : e.declaredBy === "שניהם" ? 1.6 : 1}
+                    strokeDasharray={e.declaredBy === "שניהם" ? undefined : "4 4"}
+                    opacity={focus && focus !== e.a && focus !== e.b && !on ? 0.15 : 1}
+                  />
+                );
+              })}
+              {ids.map((id) => {
+                const p = pos[id];
+                const cat = DOMAIN_CATEGORY[id];
+                const dim = focus && focus !== id && !edges.some((e) => (e.a === focus && e.b === id) || (e.b === focus && e.a === id));
+                return (
+                  <g key={id} transform={`translate(${p.x},${p.y})`} opacity={dim ? 0.25 : 1}>
+                    <circle r={18} fill={CATEGORY_COLOR[cat]} />
+                    <text textAnchor="middle" y={4} fontSize={9} fill="#ffffff" pointerEvents="none">{domainName(id).slice(0, 3)}</text>
+                    <text textAnchor="middle" y={36} fontSize={11} fill="var(--gray-5)">{domainName(id)}</text>
+                    <circle
+                      r={24}
+                      fill="transparent"
+                      className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`תחום ${domainName(id)}`}
+                      onClick={() => setFocus(focus === id ? null : id)}
+                      onKeyDown={(ev) => {
+                        if (ev.key === "Enter" || ev.key === " ") setFocus(focus === id ? null : id);
+                      }}
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="font-medium">2. טבלת ממשקים</h2>
+            <div className="overflow-x-auto">
+              <table className="text-xs border-collapse">
+                <thead>
+                  <tr>
+                    <th className="p-1 text-right">תחום</th>
+                    {DOMAINS.map((d) => (
+                      <th key={d.id} className="p-1 align-bottom" title={d.name}>
+                        <span style={{ writingMode: "vertical-rl" }}>{d.name}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {DOMAINS.map((row) => (
+                    <tr key={row.id} className="border-t border-[var(--gray-2)]">
+                      <td className="p-1 font-medium">{row.name}</td>
+                      {DOMAINS.map((col) => {
+                        const m = cellMark(row.id, col.id);
+                        return (
+                          <td key={col.id} className="p-1 text-center">
+                            {m ? (
+                              <button
+                                className={`min-w-6 px-1 font-bold underline-offset-2 hover:underline ${sel && [row.id, col.id].sort().join("|") === [...sel].sort().join("|") ? "bg-[var(--color-insight)]" : ""}`}
+                                style={{ color: m === "הדדי" ? "var(--color-burgundy)" : "var(--gray-4)" }}
+                                aria-label={`${row.name} ו${col.name}: ${m}`}
+                                onClick={() => pick(row.id, col.id)}
+                              >
+                                {m === "הדדי" ? "ד" : "ח"}
+                              </button>
+                            ) : (
+                              <span className="text-[var(--gray-3)]" aria-hidden="true">·</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-[var(--gray-4)]">ד = הדדי (שני התחומים מצהירים). ח = חד-צדדי. לחיצה על תא פותחת את הפרטים.</p>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="font-medium">3. שלשות ({tris.length})</h2>
+            <p className="text-xs text-[var(--gray-4)]">שלושה תחומים שכולם מחוברים זה לזה. השערה לבדיקה.</p>
+            <ul className="space-y-2 text-sm">
+              {tris.slice(0, 12).map((t, i) => (
+                <li key={t.join("-")}>
+                  <button
+                    className={`w-full border-r-2 pr-3 text-right ${triIdx === i ? "border-[var(--color-burgundy)] bg-[var(--gray-1)]" : "border-[var(--gray-3)]"}`}
+                    aria-pressed={triIdx === i}
+                    onClick={() => {
+                      setTriIdx(i);
+                      setSel(null);
+                    }}
+                  >
+                    {t.map(domainName).join(" · ")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-live="polite" aria-label="פרטים">
+          {activeTri ? (
+            <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm">
+              <h2 className="font-medium">שלשה</h2>
+              <p>
+                <span className="insight">{narrate(activeTri, edges)}</span>
+              </p>
+              {activeTri.map((id) => (
+                <QA key={id} question={domainName(id)} answer={DOMAINS.find((d) => d.id === id)!.checks.join(", ")} />
+              ))}
+            </div>
+          ) : sel ? (
+            <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm">
+              <h2 className="font-medium">{domainName(sel[0])} ו{domainName(sel[1])}</h2>
+              {selEdge ? (
+                <>
+                  <p>
+                    <span className="insight">{selEdge.declaredBy === "שניהם" ? "ממשק הדדי: שני התחומים מצהירים עליו." : "ממשק חד-צדדי: רק אחד מהתחומים מצהיר עליו."}</span>
+                  </p>
+                  <p className="text-[var(--gray-4)]">{narrate([sel[0], sel[1]], edges)}</p>
+                  {sel.map((id) => (
+                    <QA key={id} question={`שאלות לבדיקה: ${domainName(id)}`} answer={DOMAINS.find((d) => d.id === id)!.checks.join(", ")} />
+                  ))}
+                  <Button variant="secondary" onClick={() => setSel(null)}>סגור</Button>
+                </>
+              ) : (
+                <p>אין ממשק מוצהר בין שני התחומים.</p>
+              )}
+            </div>
+          ) : (
+            <div className="border border-[var(--gray-2)] p-4 text-sm text-[var(--gray-4)]">
+              בחרו שילוב בטבלה או שלשה ברשימה, והפרטים יופיעו כאן.
+            </div>
+          )}
+
+          <div className="border border-[var(--gray-2)] p-4 text-xs text-[var(--gray-4)]">
+            מודל תלת-ממדי של נאות ספיר משתמש באותה מסגרת ובאותם קואורדינטות.{" "}
+            <a href="#/model1887" className="underline">פתח את המודל</a>
+          </div>
+        </aside>
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="font-medium">4. שאלות לבדיקה לכל תשתית</h2>
         <div className="grid gap-3 md:grid-cols-2">
-          {shownDomains.map((d) => (
-            <div key={d.id} className="border border-[var(--color-line)] p-3 text-sm space-y-2">
-              <div className="font-medium">{d.name}</div>
+          {DOMAINS.map((d) => (
+            <div key={d.id} className="border border-[var(--gray-2)] p-3 text-sm space-y-2">
+              <div className="font-medium" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[d.id]]}`, paddingRight: 8 }}>{d.name}</div>
               <QA question="שאלות לבדיקה" answer={d.checks.join(", ")} />
               <QA question="ממשקים שהוצהרו" answer={d.declares.join(", ")} />
-              <p className="text-xs text-[var(--color-gray)]">כללי אצבע: לא נכתבו. דורש מומחה.</p>
+              <p className="text-xs text-[var(--gray-4)]">כללי אצבע: לא נכתבו. דורש מומחה.</p>
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="space-y-3">
-        <h2 className="font-medium">2. טבלת ממשקים בין תשתיות</h2>
-        <div className="overflow-x-auto">
-          <table className="text-xs border-collapse">
-            <thead>
-              <tr>
-                <th className="p-1 text-right">תחום</th>
-                {DOMAINS.map((d) => (
-                  <th key={d.id} className="p-1 align-bottom" title={d.name}><span style={{ writingMode: "vertical-rl" }}>{d.name}</span></th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {DOMAINS.map((row) => (
-                <tr key={row.id} className="border-t border-[var(--color-line)]">
-                  <td className="p-1 font-medium">{row.name}</td>
-                  {DOMAINS.map((col) => (
-                    <td key={col.id} className="p-1 text-center">
-                      <button
-                        className="min-w-6 px-1 font-bold text-[var(--color-burgundy)] underline-offset-2 hover:underline"
-                        aria-label={`${row.name} ו${col.name}: ${cell(row.id, col.id) || "אין ממשק"}`}
-                        onClick={() => setPair([row.id, col.id])}
-                      >
-                        {cell(row.id, col.id)}
-                      </button>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {pair && (
-          <QA
-            question={`${domainName(pair[0])} ו${domainName(pair[1])}`}
-            answer={pair[0] === pair[1] ? "" : narrate([pair[0], pair[1]], edges) + (pairEdge ? "" : " אין ממשק מוצהר.")}
-          />
-        )}
-      </div>
-
-      <div className="space-y-3">
-        <h2 className="font-medium">3. שלשות: שלושה תחומים שכולם מחוברים זה לזה ({tris.length})</h2>
-        <ul className="space-y-2 text-sm">
-          {tris.slice(0, 12).map((t) => (
-            <li key={t.join("-")} className="border-r-2 border-[var(--color-burgundy)] pr-3">{narrate(t, edges)}</li>
-          ))}
-        </ul>
-        {tris.length === 0 && <p className="text-sm">לא נמצאו שלשות מוצהרות במלואן.</p>}
-      </div>
-
-      <div className="space-y-2">
-        <h2 className="font-medium">4. המודל התלת-ממדי: אותה מסגרת ואותו מיקום</h2>
-        <p className="text-sm">כל תצוגה של נאות ספיר משתמשת באותם קואורדינטות ובאותו מקור (PLANS-GH). לחצו לפתוח את המודל הזה.</p>
-        <a href="#/model1887" className="inline-block border border-[var(--color-ink)] px-4 py-2 text-sm font-medium">פתח את המודל התלת-ממדי</a>
       </div>
     </section>
   );

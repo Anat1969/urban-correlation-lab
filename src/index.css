@@ -7,6 +7,23 @@
   --color-gray: #6b6b6b;
   --color-line: #e5e5e5;
   --color-back: #f5c518;
+  --gray-1: #f4f4f4;
+  --gray-2: #d9d9d9;
+  --gray-3: #a6a6a6;
+  --gray-4: #6b6b6b;
+  --gray-5: #333333;
+  --color-insight: #fff1a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gray-1: #1a1a1a;
+    --gray-2: #2a2a2a;
+    --gray-3: #555555;
+    --gray-4: #a3a3a3;
+    --gray-5: #d9d9d9;
+    --color-insight: #5c4d10;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,3 +64,7 @@ body {
     animation: none !important;
   }
 }
+
+.insight { background: var(--color-insight); padding: 0 0.25em; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 220ms ease-out both; }
