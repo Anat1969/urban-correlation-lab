@@ -12,9 +12,10 @@ export type RealModel = {
   fire: { x: number; y: number; w: number; h: number; angleRad: number }[];
   conflictTreeIds: Set<string>;
 };
+export type ShadowOverlay = { grid: Uint8Array; n: number; cellM: number } | null;
 export type LayerVisibility = { buildings: boolean; trees: boolean; hydrants: boolean; lamps: boolean; fire: boolean; conflictsOnly: boolean };
 
-export function RealSiteScene({ model, layers }: { model: RealModel; layers: LayerVisibility }) {
+export function RealSiteScene({ model, layers, shadow }: { model: RealModel; layers: LayerVisibility; shadow: ShadowOverlay }) {
   const mount = useRef<HTMLDivElement>(null);
   const group = useRef<THREE.Group | null>(null);
 
@@ -96,6 +97,30 @@ export function RealSiteScene({ model, layers }: { model: RealModel; layers: Lay
       g.add(m);
     }
 
+    if (shadow) {
+      const data = new Uint8Array(shadow.n * shadow.n * 4);
+      for (let k = 0; k < shadow.n * shadow.n; k++) {
+        const i = k % shadow.n;
+        const j = Math.floor(k / shadow.n);
+        // שורה j של המפה היא צפון-דרום: מיפוי לציר z של הסצנה (z = -y)
+        const src = (shadow.n - 1 - j) * shadow.n + i;
+        data[k * 4] = 20;
+        data[k * 4 + 1] = 20;
+        data[k * 4 + 2] = 30;
+        data[k * 4 + 3] = shadow.grid[src] ? 110 : 0;
+      }
+      const tex = new THREE.DataTexture(data, shadow.n, shadow.n, THREE.RGBAFormat);
+      tex.needsUpdate = true;
+      const size = shadow.n * shadow.cellM;
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(size, size),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.y = 0.03;
+      scene.add(plane);
+    }
+
     const resize = () => {
       const w = el.clientWidth;
       const h = el.clientHeight;
@@ -123,7 +148,7 @@ export function RealSiteScene({ model, layers }: { model: RealModel; layers: Lay
     };
     // הסצנה נבנית פעם אחת; שינוי שכבות מטופל בנפרד
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model]);
+  }, [model, shadow]);
 
   useEffect(() => {
     const g = group.current;

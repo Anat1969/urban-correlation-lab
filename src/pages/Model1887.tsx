@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { BackButton } from "../components/Shell";
 import { Button, Output } from "../components/ui";
-import { RealSiteScene, type LayerVisibility, type RealModel } from "../scene/RealSiteScene";
+import { RealSiteScene, type LayerVisibility, type RealModel, type ShadowOverlay } from "../scene/RealSiteScene";
+import { groundShadowGrid } from "../engine/shadow-map";
+import { sunPosition } from "../engine/sun";
 import { distancePointToPolygon, pointInPolygon, polygonArea } from "../engine/ideal";
 import data from "../data/cases/tik-1887-model.generated.json";
 import { CASE_1887 } from "../data/cases/naot-sapir-1887";
@@ -37,6 +39,22 @@ export function Model1887() {
     return { buildings, trees, hydrants: data.water.hydrants, lamps: data.lamps, fire: data.fire, conflictTreeIds };
   }, []);
 
+  // שמש: יום 80 (21 במרץ) וקו רוחב 31.8, הנחה מוצהרת. שעה סולרית נבחרת בסליידר.
+  const [hour, setHour] = useState(12);
+  const [showShadow, setShowShadow] = useState(true);
+  const shadow: ShadowOverlay = useMemo(() => {
+    if (!showShadow) return null;
+    const n = 140;
+    const cellM = 2;
+    const grid = groundShadowGrid(
+      model.buildings.map((b) => ({ polygon: b.polygon, heightM: b.heightM })),
+      sunPosition(80, hour, 31.8),
+      n,
+      cellM,
+    );
+    return { grid, n, cellM };
+  }, [model, hour, showShadow]);
+
   const set = (k: keyof LayerVisibility) => setLayers((s) => ({ ...s, [k]: !s[k] }));
   const conflictCount = model.conflictTreeIds.size;
   const builtArea = model.buildings.reduce((s, b) => s + polygonArea(b.polygon), 0);
@@ -49,7 +67,13 @@ export function Model1887() {
         הגיאומטריה מ-PLANS-GH (קומיט {data.sourceCommit}). ההנחות מסומנות: מרחק הקרבה {ASSUMED_CLEARANCE_M} מ', וגובה מבנה {ASSUMED_BUILDING_HEIGHT_M} מ' במבנה ללא מגדל מזוהה. לא אושרו על ידי מומחה.
       </p>
 
-      <RealSiteScene model={model} layers={layers} />
+      <RealSiteScene model={model} layers={layers} shadow={shadow} />
+
+      <div className="space-y-2">
+        <label className="block text-sm" htmlFor="hour">שעה סולרית: {hour.toFixed(1)} (הנחה: 21 במרץ, קו רוחב 31.8)</label>
+        <input id="hour" type="range" min={6} max={18} step={0.5} value={hour} onChange={(e) => setHour(Number(e.target.value))} className="w-full" />
+        <Button variant={showShadow ? "primary" : "secondary"} aria-pressed={showShadow} onClick={() => setShowShadow((v) => !v)}>הצג צל מהמבנים</Button>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Output label="מבנים" value={model.buildings.length} />
