@@ -7,6 +7,7 @@ const NAV: { route: Route; label: string }[] = [
   { route: "knowledge", label: "ידע" },
   { route: "analysis", label: "חלופות" },
   { route: "sources", label: "מקורות" },
+  { route: "case", label: "נאות ספיר" },
   { route: "decisions", label: "החלטות" },
 ];
 
