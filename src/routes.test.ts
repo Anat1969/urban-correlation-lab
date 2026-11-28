@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { parseRoute } from "./routes";
+
+describe("ניתוב", () => {
+  it("ברירת מחדל לבית", () => {
+    expect(parseRoute("")).toBe("home");
+    expect(parseRoute("#/")).toBe("home");
+  });
+  it("מסכים ידועים", () => {
+    expect(parseRoute("#/projects")).toBe("projects");
+    expect(parseRoute("#knowledge")).toBe("knowledge");
+    expect(parseRoute("#/decisions")).toBe("decisions");
+  });
+  it("נתיב לא ידוע חוזר לבית", () => {
+    expect(parseRoute("#/nope")).toBe("home");
+  });
+});
