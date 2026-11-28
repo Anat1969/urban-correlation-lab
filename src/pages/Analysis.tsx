@@ -3,6 +3,7 @@ import { BackButton } from "../components/Shell";
 import { compare, draftOpinion, measure, requirements, type Scenario } from "../engine/analysis";
 import { pathShadowFraction, sunPosition } from "../engine/sun";
 import { SITE_OBJECTS } from "../data/synthetic-site";
+import { runoffEstimate } from "../engine/estimates";
 
 const SCENARIOS: { id: Scenario; label: string }[] = [
   { id: "IDEAL", label: "אידיאל" },
@@ -62,6 +63,16 @@ export function Analysis() {
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="space-y-2 border border-[var(--color-line)] p-4 text-sm">
+        <h2 className="font-medium">אומדן נגר לאירוע גשם (דמה)</h2>
+        <p>
+          {runoffEstimate([
+            { id: "גג ומשטחים אטומים", areaM2: 1200, runoffCoefficient: 0.9, assumed: true },
+            { id: "דשא וגינון", areaM2: 800, runoffCoefficient: 0.2, assumed: true },
+          ], 30).totalM3} מ"ק (אומדן). המקדמים הם הנחות לתצוגה, לא ערכים תקניים.
+        </p>
       </div>
 
       <div className="space-y-2 border border-[var(--color-line)] p-4 text-sm">
