@@ -30,6 +30,8 @@ try {
     await page.goto(`${BASE}/#/knowledge`, { waitUntil: "networkidle" });
     check(`ידע מציג כרטיסים (${width}px)`, (await page.locator("text=כרטיסי ידע").count()) > 0);
 
+    await page.goto(`${BASE}/#/decide`, { waitUntil: "networkidle" });
+    check(`מסך החלטה נטען (${width}px)`, (await page.locator("text=החלטה:").count()) > 0);
     check(`אין שגיאות דפדפן (${width}px)`, errors.length === 0, errors.join(" | "));
     await page.close();
   }
