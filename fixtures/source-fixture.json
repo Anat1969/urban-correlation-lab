@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "source": "fixture-urban-plans",
+  "sourceVersion": "fixture-1",
+  "projects": {
+    "DEMO-001": {
+      "records": [
+        { "externalId": "demo-plan-1", "kind": "plan", "data": { "title": "תוכנית דמה", "status": "synthetic" } }
+      ]
+    }
+  }
+}
