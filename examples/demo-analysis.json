@@ -1,0 +1,26 @@
+{
+  "projectId": "DEMO-001",
+  "revisionId": "demo-r1",
+  "scenario": "PROPOSED",
+  "findings": [
+    {
+      "id": "f1",
+      "statement": "השערה: מרתף מגביל בתי גידול; נדרש עומק קרקע מאומת",
+      "status": "hypothesis",
+      "evidenceIds": [],
+      "objectIds": [
+        "demo-basement"
+      ],
+      "compliance": "unknown"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "soil_volume",
+      "value": null,
+      "unit": "m3",
+      "method": "נפח קרקע זמין לפי מודל מאומת",
+      "status": "unknown"
+    }
+  ]
+}

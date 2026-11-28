@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "units": "m",
+  "coordinateSystem": "local-demo-not-georeferenced",
+  "objects": [
+    {
+      "id": "demo-basement",
+      "kind": "basement",
+      "bounds": [
+        0,
+        0,
+        -3,
+        40,
+        30,
+        0
+      ]
+    },
+    {
+      "id": "demo-tree",
+      "kind": "tree",
+      "position": [
+        3,
+        5,
+        0
+      ],
+      "canopyDiameter": 4
+    },
+    {
+      "id": "demo-pipe",
+      "kind": "water",
+      "path": [
+        [
+          0,
+          4,
+          -1
+        ],
+        [
+          40,
+          4,
+          -1
+        ]
+      ]
+    }
+  ]
+}

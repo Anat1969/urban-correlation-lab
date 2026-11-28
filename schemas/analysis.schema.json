@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Correlation analysis result v0.1",
+  "type": "object",
+  "required": [
+    "projectId",
+    "revisionId",
+    "scenario",
+    "findings",
+    "metrics"
+  ],
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "revisionId": {
+      "type": "string"
+    },
+    "scenario": {
+      "enum": [
+        "IDEAL",
+        "POTENTIAL",
+        "PROPOSED",
+        "OPTIMIZED"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "status",
+          "evidenceIds",
+          "objectIds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "hypothesis",
+              "unknown",
+              "illustrative"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "objectIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "compliance": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown",
+              "not-applicable"
+            ]
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "value",
+          "unit",
+          "method",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "measured",
+              "estimated",
+              "unknown",
+              "illustrative"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
