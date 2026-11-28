@@ -1,0 +1,944 @@
+{
+  "count": 47,
+  "laws": [
+    {
+      "id": "longevity-paradox",
+      "name": "חוק אריכות הימים",
+      "nameEn": "Longevity Paradox",
+      "domain": [
+        "ביולוגיה"
+      ],
+      "definition": "גופים גדולים אינם לוקים בסרטן יותר מגופים קטנים, למרות שיש להם פי מיליון תאים. ויצורים קטנים מסוימים חיים פי עשרה מגדולים דומים — ועד לרגע מותם ממשיכים לתפקד באותה עוצמה.",
+      "mechanism": "החולד העירום מחזיק תאים עם ריכוז גבוה של היאלורונן המונע שגשוג סרטני. פילים מחזיקים 20 עותקי גן TP53 (לאדם יש 2). ברירה טבעית יצרה מנגנוני הגנה מדורגים בגופים שונים. פיל מת כשהשן האחרונה שלו נשחקת — לא מזקנה.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "adaptation-law",
+        "chestertons-fence",
+        "drift-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "adaptation-law",
+      "name": "חוק ההסתגלות",
+      "nameEn": "Law of Adaptation",
+      "domain": [
+        "ביולוגיה",
+        "ספורט"
+      ],
+      "definition": "כל מערכת — ביולוגית, חברתית, ספורטיבית — מגיעה בסופו של דבר לתקרת ביצועים. השיפור מואט, מתכנס, ונעצר. הגבול אינו עצלות אלא פיזיולוגיה.",
+      "mechanism": "הגוף מגיב לעומס, מסתגל, ומוצא שיווי משקל חדש. אימון חוזר מייצר יעילות — אך כל סגרה על הגבול הביולוגי מחזירה תשואה שולית פוחתת. תכניות כמו FASTER ניסו לשבור את גבול ריצת המרתון מתחת לשעתיים.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "longevity-paradox",
+        "growth-law",
+        "chance-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "chestertons-fence",
+      "name": "הגדר של צ'סטרטון",
+      "nameEn": "Chesterton's Fence",
+      "domain": [
+        "חברה",
+        "עיר"
+      ],
+      "definition": "אל תסיר גדר עד שתבין למה הוקמה. כל מוסד, מנהג, או גבול שנראה מיותר — קודם לו הבן את תפקידו. מי שאינו יודע למה נבנתה הגדר, אינו מוסמך להסיר אותה.",
+      "mechanism": "מנהגים ומוסדות נוצרו לרוב כתגובה לבעיה. הסרתם ללא הבנה מחזירה את הבעיה. ב-1891 ניסח זאת צ'סטרטון: רפורמים שמסירים מה שאינם מבינים — מייצרים בעיות גדולות יותר ממה שפתרו.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "incapacity-law",
+        "drift-law",
+        "growth-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "incapacity-law",
+      "name": "חוק חוסר היכולת",
+      "nameEn": "Law of Incapacity",
+      "domain": [
+        "חברה"
+      ],
+      "definition": "לחץ חברתי, ציות ופחד מהוקעה מנטרלים את שיקול הדעת הפרטי. בנוכחות קבוצה — אנשים מסוגלים מאבדים את יכולת ההחלטה העצמאית שלהם.",
+      "mechanism": "כינוי \"חוסר יכולת\" לתופעה החברתית שגורמת לאנשים לפעול בניגוד לשיפוטם האישי. ניסויי ציות (Milgram) והתנהגות קהל מראים כיצד הקשר מנטרל את הפרט. בסין 1958 — \"המלחמה על הדרורים\" כינסה מיליונים לרדוף ציפורים, וגרמה לרעב המוני.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "chestertons-fence",
+        "drift-law",
+        "jazz-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "inequality-law",
+      "name": "חוק אי-השוויון",
+      "nameEn": "Law of Inequality",
+      "domain": [
+        "כלכלה",
+        "חברה"
+      ],
+      "definition": "עושר, הצלחה והשפעה אינם מתחלקים שווה — אלא מתרכזים. מי שמצליח, מצליח עוד יותר. הפערים אינם תאונה — הם תוצאה של מנגנון שמעצים את עצמו.",
+      "mechanism": "אפקט מתיו: \"למי שיש — ינתן לו\". יתרון ראשוני קטן — גישה, קשרים, הון — מייצר יתרון גדל. עץ הנטייה: שורשים עמוקים בונים ענפים שבונים ענפים — עד שעץ אחד מאפיל על כל היער.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "growth-law",
+        "chance-law",
+        "talent-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "teaching-law",
+      "name": "חוק ההוראה",
+      "nameEn": "Law of Teaching",
+      "domain": [
+        "חברה",
+        "תרבות"
+      ],
+      "definition": "הדרך שבה מועבר ידע קובעת מה ייזכר ממנו. שיטת הוראה שגויה לא רק מלמדת פחות — היא מלמדת בצורה שמקשה על למידה עתידית.",
+      "mechanism": "הוראה היא לא העברת מידע — היא שינוי של מבנה עצבי. למידה אמיתית מחייבת הפעלה עצמית. מי שמסביר יותר מדי גוזל את תהליך הגילוי. לוח הגיר כמטאפורה: המורה כותב, ולא התלמיד.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "jazz-law",
+        "growth-law",
+        "incapacity-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "growth-law",
+      "name": "חוק הצמיחה",
+      "nameEn": "Law of Growth",
+      "domain": [
+        "כלכלה",
+        "ביולוגיה",
+        "חברה"
+      ],
+      "definition": "צמיחה אמיתית אינה קו ישר — היא מחזורית, לא-ליניארית, ולעיתים נסיגה היא חלק מהצמיחה. מי שמצפה לעלייה מתמדת — מתבלבל בין מדד לתהליך.",
+      "mechanism": "מערכות ביולוגיות, כלכליות וחברתיות צומחות בגלים. לאחר שלב צמיחה מהיר מגיע שלב מייצוב, לעיתים נסיגה, ולאחר מכן גל צמיחה חדש ממפלס גבוה יותר.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "adaptation-law",
+        "inequality-law",
+        "chance-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "jazz-law",
+      "name": "חוק הג'אז",
+      "nameEn": "Law of Jazz",
+      "domain": [
+        "ביולוגיה",
+        "תרבות"
+      ],
+      "definition": "יצירתיות אמיתית צומחת מתוך מבנה, לא בניגוד לו. חלק גדול מהמוח כבר \"מוגדר\" — ודווקא המגבלות הן שמשחררות. ג'אז: אימפרוביזציה מתוך מבנה קבוע.",
+      "mechanism": "נוירופלסטיות: מוח שלמד מבנה (מוזיקלי, ריתמי, חזרתי) יכול לאלתר בתוכו. חבית בירה כמטאפורה: כלי עם גבולות מוגדרים — רק בתוכם ניתן ל\"לחץ\" ליצור. ביחס להרגל: 40% מהפעולות שלנו ביום הן הרגל — לא החלטה.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "teaching-law",
+        "adaptation-law",
+        "drift-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "chance-law",
+      "name": "חוק הסיכוי",
+      "nameEn": "Law of Chance",
+      "domain": [
+        "חברה",
+        "כלכלה"
+      ],
+      "definition": "מזל הוא לא האפשרות האחרונה של מי שנכשל — הוא גורם מכריע בהצלחה של מי שהצליח. ההבדל בין עמל לתוצאה מוסבר לעיתים קרובות יותר ע\"י נסיבות ממה שרוצים להודות.",
+      "mechanism": "מחקרים מראים שמנהיגים מצליחים מייחסים את הצלחתם ב-25% ומעלה למזל. אנשים עם כישורים דומים — תוצאות שונות לחלוטין. הסקפולד המורכב כמטאפורה: אדם עם מזוודה — ההצלחה תלויה באיזה מדרגה נולדת עליה.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "inequality-law",
+        "talent-law",
+        "growth-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "talent-law",
+      "name": "חוק הכישרון",
+      "nameEn": "Law of Talent",
+      "domain": [
+        "ספורט",
+        "חברה"
+      ],
+      "definition": "כישרון טבעי הוא נקודת פתיחה — לא נקודת סיום. עם זאת, אחוז מינימלי של כישרון מולד הוא תנאי הכרחי להגיע לפסגה. עבודה קשה מכסה על כישרון ממוצע — אך אינה יכולה ליצור פסגה ללא גרעין מולד.",
+      "mechanism": "כלל 10,000 השעות (Ericsson) — נוסח לרוב שגוי. המחקר המקורי הראה שהכלל חל רק כשיש כישרון בסיסי. בכדורסל: גובה, קואורדינציה ועיבוד מרחבי הם תנאים שאימון לא יצור. עבודה קשה מכסה על פערים — אך לא על העמק.",
+      "evidenceStrength": 3,
+      "correlations": [
+        "chance-law",
+        "adaptation-law",
+        "inequality-law"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "drift-law",
+      "name": "חוק הסחף",
+      "nameEn": "Law of Drift",
+      "domain": [
+        "תרבות",
+        "חברה"
+      ],
+      "definition": "פצצת המסכים מייצרת את הקהל הסביל הגדול בהיסטוריה. חשיפה מתמדת לתוכן פסיבי מחלישה את יכולת הריכוז, החשיבה העצמאית, וההפעלה היזומה.",
+      "mechanism": "מוח שנחשף לגירוי מתמיד ולא-דורש — מאבד את היכולת להתמקד ב\"שקט\". אלגוריתמים מדגישים תוכן שמייצר תגובה רגשית מיידית — ולא חשיבה. ילוד הסחף: הצופה הופך לצרכן פסיבי, לא למשתתף.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "incapacity-law",
+        "jazz-law",
+        "chestertons-fence"
+      ],
+      "source": "Epoch 409, נובמבר 2026",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "braess-paradox",
+      "name": "פרדוקס בראס",
+      "nameEn": "Braess's Paradox",
+      "domain": [
+        "עיר",
+        "כלכלה"
+      ],
+      "definition": "הוספת כביש לרשת עמוסה יכולה להאריך את זמן הנסיעה של כולם, וסגירת כביש יכולה לקצר אותו.",
+      "mechanism": "כל נהג בוחר את המסלול הטוב לעצמו. קיצור דרך חדש מושך את כולם לאותו מקטע, ושיווי המשקל החדש גרוע מהקודם. טובת הפרט וטובת הרשת נפרדות.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "induced-demand",
+        "tragedy-of-commons",
+        "schelling-point"
+      ],
+      "source": "Dietrich Braess (1968)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "induced-demand",
+      "name": "חוק הביקוש המושרה",
+      "nameEn": "Induced Demand",
+      "domain": [
+        "עיר",
+        "כלכלה"
+      ],
+      "definition": "הרחבת כביש עמוס מייצרת נסיעות חדשות, עד שהעומס חוזר לרמתו הקודמת.",
+      "mechanism": "נתיב נוסף מוזיל את מחיר הנסיעה בזמן. אנשים שנמנעו מלנסוע, נסעו בשעה אחרת או באמצעי אחר, חוזרים לכביש. ההיצע יוצר את הביקוש שלו.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "braess-paradox",
+        "parkinson-law",
+        "marchetti-constant"
+      ],
+      "source": "Anthony Downs (1962); Duranton & Turner (2011)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "eyes-on-the-street",
+      "name": "חוק העיניים על הרחוב",
+      "nameEn": "Eyes on the Street",
+      "domain": [
+        "עיר",
+        "חברה"
+      ],
+      "definition": "רחוב בטוח הוא רחוב שיש בו אנשים שמביטים בו: חזיתות פעילות, חלונות ותנועה רגלית לאורך היום.",
+      "mechanism": "נוכחות רציפה של עוברים ושבים ושל בעלי עסקים יוצרת השגחה טבעית, בלי שוטר ובלי מצלמה. עירוב שימושים מאריך את שעות הפעילות, ולכן את שעות ההשגחה.",
+      "evidenceStrength": 3,
+      "correlations": [
+        "broken-windows",
+        "murmuration-law",
+        "adaptive-sleep-law"
+      ],
+      "source": "Jane Jacobs (1961), 'The Death and Life of Great American Cities'",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "marchetti-constant",
+      "name": "קבוע מרקטי",
+      "nameEn": "Marchetti's Constant",
+      "domain": [
+        "עיר",
+        "חברה"
+      ],
+      "definition": "בני אדם מקדישים לנסיעות יומיות כשעה ביום, בכל תקופה ובכל אמצעי תחבורה.",
+      "mechanism": "תקציב הזמן קבוע, והמהירות משתנה. לכן אמצעי תחבורה מהיר יותר לא מקצר את היומיום, אלא מגדיל את העיר: רדיוס העיר שווה למרחק של כחצי שעה.",
+      "evidenceStrength": 3,
+      "correlations": [
+        "induced-demand",
+        "urban-scaling",
+        "dunbar-number"
+      ],
+      "source": "Cesare Marchetti (1994), על בסיס Yacov Zahavi",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "urban-scaling",
+      "name": "חוק הסקיילינג העירוני",
+      "nameEn": "Urban Scaling Law",
+      "domain": [
+        "עיר",
+        "כלכלה",
+        "ביולוגיה"
+      ],
+      "definition": "כשעיר מכפילה את אוכלוסייתה, התוצר, החדשנות וגם הפשיעה גדלים בכ-15% יותר מפי שניים, והתשתית הנדרשת קטנה בכ-15%.",
+      "mechanism": "עיר היא רשת של מפגשים. צפיפות מגדילה את מספר המפגשים לאדם, ולכן את קצב ההמצאה, ההכנסה וגם המחלות. התשתית, כמו כלי דם, מתייעלת עם הגודל.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "kleiber-law",
+        "zipf-law",
+        "metcalfe-law",
+        "marchetti-constant"
+      ],
+      "source": "Bettencourt, Lobo, Helbing, Kühnert & West (2007), PNAS",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "kleiber-law",
+      "name": "חוק קלייבר",
+      "nameEn": "Kleiber's Law",
+      "domain": [
+        "ביולוגיה"
+      ],
+      "definition": "קצב חילוף החומרים של בעל חיים גדל עם מסת הגוף בחזקת שלושה רבעים: גוף גדול פי 16 צורך אנרגיה רק פי 8.",
+      "mechanism": "רשתות הובלה מסועפות, כמו כלי דם, מתייעלות עם הגודל. לכן בעלי חיים גדולים חיים לאט יותר: דופק איטי, גדילה איטית וחיים ארוכים.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "urban-scaling",
+        "peto-paradox",
+        "diminishing-returns"
+      ],
+      "source": "Max Kleiber (1932)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "tragedy-of-commons",
+      "name": "הטרגדיה של נחלת הכלל",
+      "nameEn": "Tragedy of the Commons",
+      "domain": [
+        "כלכלה",
+        "חברה",
+        "עיר"
+      ],
+      "definition": "משאב משותף שכל אחד מנצל לטובתו נשחק עד שהוא אובד לכולם.",
+      "mechanism": "הרווח מניצול נוסף שייך ליחיד, והמחיר מתחלק בין כולם. בלי כללים, בעלות או נורמה קהילתית, ההיגיון של כל פרט מוביל להרס משותף.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "braess-paradox",
+        "goodhart-law",
+        "minority-rule"
+      ],
+      "source": "Garrett Hardin (1968); Elinor Ostrom (1990)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "broken-windows",
+      "name": "תאוריית החלונות השבורים",
+      "nameEn": "Broken Windows Theory",
+      "domain": [
+        "עיר",
+        "חברה"
+      ],
+      "definition": "סימן גלוי של הזנחה, כמו חלון שבור שלא תוקן, משדר שאין משגיח ומזמין הזנחה נוספת.",
+      "mechanism": "הסביבה היא מסר על הנורמה. אנשים מתאימים את ההתנהגות למה שהם רואים סביבם. התאוריה שנויה במחלוקת: הראיות להשפעה על פשיעה חמורה חלשות.",
+      "evidenceStrength": 2,
+      "correlations": [
+        "eyes-on-the-street",
+        "social-contagion",
+        "information-cascade"
+      ],
+      "source": "Wilson & Kelling (1982); Keizer, Lindenberg & Steg (2008)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "matthew-effect",
+      "name": "אפקט מתיו",
+      "nameEn": "Matthew Effect",
+      "domain": [
+        "תרבות",
+        "חברה",
+        "כלכלה",
+        "מדע"
+      ],
+      "definition": "מי שיש לו יקבל עוד: יתרון ראשוני קטן מושך אליו משאבים והכרה, והפער גדל מעצמו.",
+      "mechanism": "יתרון מצטבר. תשומת לב, כסף וקשרים זורמים אל מי שכבר בולט, כי בולטות היא האות הזול ביותר לאיכות.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "pareto-principle",
+        "zipf-law",
+        "information-cascade",
+        "metcalfe-law"
+      ],
+      "source": "Robert K. Merton (1968)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "parkinson-law",
+      "name": "חוק פרקינסון",
+      "nameEn": "Parkinson's Law",
+      "domain": [
+        "תרבות",
+        "כלכלה"
+      ],
+      "definition": "העבודה מתרחבת עד שהיא ממלאת את כל הזמן שהוקצה לה.",
+      "mechanism": "בלי אילוץ, המשימה מתנפחת: עוד בדיקות, עוד ישיבות ועוד שכבות. מנגנון שמייצר עבודה לעצמו גדל בלי קשר לכמות התפוקה.",
+      "evidenceStrength": 3,
+      "correlations": [
+        "induced-demand",
+        "brooks-law",
+        "goodhart-law"
+      ],
+      "source": "C. Northcote Parkinson (1955), The Economist",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "peto-paradox",
+      "name": "פרדוקס פטו",
+      "nameEn": "Peto's Paradox",
+      "domain": [
+        "ביולוגיה"
+      ],
+      "definition": "גופים גדולים אינם לוקים בסרטן יותר מגופים קטנים, למרות שיש להם פי מיליון תאים יותר ולכן הרבה יותר הזדמנויות למוטציה סרטנית.",
+      "mechanism": "ברירה טבעית יצרה מנגנוני הגנה מדורגים בגופים גדולים. פילים למשל מחזיקים 20 עותקים של גן TP53 (לאדם יש 2). ככל שהגוף גדול יותר, כך פתח ה\"התפתחות ונגד סרטן\" גדול יותר.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "naked-mole-rat-law",
+        "dunbar-number",
+        "zipf-law"
+      ],
+      "source": "Richard Peto (1977)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "naked-mole-rat-law",
+      "name": "חוק חולד העיוור",
+      "nameEn": "Naked Mole Rat Cancer Immunity",
+      "domain": [
+        "ביולוגיה"
+      ],
+      "definition": "חולד העיוור חסין לסרטן לכל אורך חייו (30 שנה — פי 10 מחולד רגיל), ממשיך לתפקד עד לרגע מותו ללא ירידה תפקודית.",
+      "mechanism": "תאי חולד העיוור מחוסנים על ידי חומר בשם היאלורונן בצפיפות גבוהה מאוד המונע את התפשטותם. כשתאים מתחילים להתנהג \"בצורה סרטנית\" — שכניהם מחנקים אותם. זהו מנגנון חנק חברתי בין-תאי.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "peto-paradox",
+        "dunbar-number",
+        "social-contagion"
+      ],
+      "source": "Tian et al. (2013), Nature",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "human-performance-ceiling",
+      "name": "חוק תקרת הביצועים האנושיים",
+      "nameEn": "Human Performance Ceiling",
+      "domain": [
+        "ספורט",
+        "ביולוגיה"
+      ],
+      "definition": "שיאים עולמיים בביצועים גופניים מתכנסים לתקרה ביולוגית. קצב השיפור קטן בהדרגה ומתכנס לגבול פיזיולוגי.",
+      "mechanism": "הגוף האנושי מוגבל על ידי מהירות הולכה עצבית, יעילות צריכת חמצן ומתח שרירי מרבי. שיפור אימוני יכול להתקרב לגבול אך לא לעבור אותו.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "diminishing-returns",
+        "pareto-principle",
+        "skill-transfer"
+      ],
+      "source": "Berthelot et al. (2008), PLoS ONE",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "skill-transfer",
+      "name": "חוק העברת מיומנות",
+      "nameEn": "Skill Transfer Law",
+      "domain": [
+        "ספורט",
+        "חברה"
+      ],
+      "definition": "מיומנות גבוהה בתחום אחד מעבירה יתרון מובנה לתחומים קרובים, בגלל מנגנוני תיאום ועיבוד מרכזיים משותפים.",
+      "mechanism": "אימון ברמה גבוהה מפתח מנגנוני שליטה עצביים כלליים (ריכוז, זמן תגובה, זיהוי דפוסים) שמועברים מתחום לתחום.",
+      "evidenceStrength": 3,
+      "correlations": [
+        "human-performance-ceiling",
+        "dunbar-number"
+      ],
+      "source": "Thorndike & Woodworth (1901)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "information-cascade",
+      "name": "חוק קסקדת המידע",
+      "nameEn": "Information Cascade",
+      "domain": [
+        "חברה"
+      ],
+      "definition": "בקסקדה חברתית, אנשים מאוחרים מקבלים החלטות בהתבסס על ה\"אות הציבורי\" של מה שאחרים עשו — ומתעלמים ממידע פרטי שלהם. התוצאה: ההחלטה של המוקדמים שולטת בכולם.",
+      "mechanism": "כשאינפורמציה של קודמים עולה על אינפורמציה פרטית, ההחלטה הרציונלית היא להתעלם מהמידע שלך ולחקות. זה יוצר קסקדה שיכולה להתרסק כשנחשף שהמידע הציבורי היה שגוי.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "schelling-point",
+        "social-contagion",
+        "minority-rule"
+      ],
+      "source": "Bikhchandani, Hirshleifer & Welch (1992)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "schelling-point",
+      "name": "נקודת השלינג",
+      "nameEn": "Schelling Point",
+      "domain": [
+        "חברה",
+        "כלכלה"
+      ],
+      "definition": "ללא תקשורת, קבוצות עצמאיות מתכנסות לנקודות מוקד טבעיות — מקום, שעה, ברירת מחדל — שמרגישות \"ברורות מאליהן\" ומהוות פתרון קואורדינציה.",
+      "mechanism": "כשקואורדינציה נדרשת ותקשורת לא אפשרית, אנשים בוחרים את המובן מאליו — הסמטרי, הפשוט, הצפוי. זה יוצר שיווי משקל ללא הסכמה מפורשת.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "information-cascade",
+        "murmuration-law",
+        "dunbar-number"
+      ],
+      "source": "Thomas Schelling (1960), 'The Strategy of Conflict'",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "social-contagion",
+      "name": "חוק ההדבקה החברתית",
+      "nameEn": "Social Contagion Law",
+      "domain": [
+        "חברה"
+      ],
+      "definition": "התנהגויות, רגשות ורעיונות מתפשטים בחברה כמחלות: יש ל\"נשא\", סף הדבקה, מרחק חברתי ומעל סף קריטי — התפשטות אקספוננציאלית.",
+      "mechanism": "כשמספיק אנשים קרובים מאמצים התנהגות, העלות החברתית של אי-אימוץ עולה. מתחת לסף — ההתנהגות דועכת. מעליו — פוצצת.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "minority-rule",
+        "information-cascade",
+        "wave-law"
+      ],
+      "source": "Christakis & Fowler (2007)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "minority-rule",
+      "name": "חוק המיעוט הנחוש",
+      "nameEn": "Minority Rule",
+      "domain": [
+        "חברה"
+      ],
+      "definition": "מיעוט של ~25% עם דעה עקבית, בלתי-פשרנית ומוצגת בביטחון — יכול להפוך לדעת הרוב. לא הרוב קובע, אלא הנחישות.",
+      "mechanism": "רוב רך (60%) שאינו מחויב להתנגד, ייסוג מול מיעוט נחוש (25%) שמסרב להתפשר. במשא ומתן ובקבלת החלטות — הנחישות גוברת על המספרים.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "social-contagion",
+        "information-cascade",
+        "schelling-point"
+      ],
+      "source": "Centola et al. (2018), Science",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "murmuration-law",
+      "name": "חוק הלהקה (מורמורציה)",
+      "nameEn": "Murmuration Law",
+      "domain": [
+        "ביולוגיה",
+        "חברה"
+      ],
+      "definition": "כל פרט עוקב אחר 7 שכנים קרובים בלבד. תנועה קולקטיבית מורכבת, יפה ויעילה נוצרת מכלל מקומי פשוט — ללא מנהיג מרכזי.",
+      "mechanism": "ביצוע חוקים מקומיים פשוטים (מרחק, מהירות, כיוון) יוצר דפוסים גלובליים מורכבים. הגדלה עצמית של המערכת בלי תכנון מרכזי.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "wave-law",
+        "schelling-point",
+        "social-contagion"
+      ],
+      "source": "Ballerini et al. (2008), PNAS",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "wave-law",
+      "name": "חוק הגל האנושי",
+      "nameEn": "Stadium Wave Law",
+      "domain": [
+        "חברה",
+        "ספורט"
+      ],
+      "definition": "גל אצטדיון נוצר רק כשקבוצה של ~25-30 אנשים קמים בו-זמנית. פחות מזה — הגל מת. יותר מזה — הגל מתפשט בלתי-ניתן לעצירה.",
+      "mechanism": "קיים סף קריטי להצתת גל. מתחת לסף — ללא מסה קריטית, הפעולה לא מתפשטת. מעל הסף — גל עצמאי נוצר ממשיך ללא צורך בקיום הקבוצה המקורית.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "murmuration-law",
+        "social-contagion",
+        "minority-rule"
+      ],
+      "source": "Farkas, Helbing & Vicsek (2002), Nature",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "adaptive-sleep-law",
+      "name": "חוק השינה הקבוצתית",
+      "nameEn": "Group Sleep Coordination",
+      "domain": [
+        "ביולוגיה",
+        "חברה"
+      ],
+      "definition": "ביצורים חברתיים, שינה מתואמת בצורה שתמיד נותרת לפחות אחד ערני. לא מוסכמת — נוצרת ספונטנית מחוקים מקומיים של כל פרט.",
+      "mechanism": "כל פרט נרדם כשמספיק שכנים ערים. ספוג שינה מצטבר דוחף לשינה. מנגנון זה יוצר שמירה מחזורית ללא תיאום.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "murmuration-law",
+        "dunbar-number"
+      ],
+      "source": "Samson et al. (2017), Proceedings of the Royal Society B",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "diminishing-returns",
+      "name": "חוק התשואה השולית הפוחתת",
+      "nameEn": "Law of Diminishing Marginal Returns",
+      "domain": [
+        "כלכלה",
+        "ספורט",
+        "ביולוגיה"
+      ],
+      "definition": "כשמוסיפים עוד ועוד מגורם אחד (עבודה, אימון, השקעה) תוך שמירה על שאר הגורמים קבועים — כל יחידה נוספת מוסיפה פחות מהקודמת.",
+      "mechanism": "משאבים משלימים הופכים לצוואר בקבוק. יעילות מרגינלית יורדת כשאתה מגיע לגבול הגורם המגביל.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "human-performance-ceiling",
+        "pareto-principle"
+      ],
+      "source": "קלאסי — David Ricardo (1817)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "dunbar-number",
+      "name": "מספר דנבר",
+      "nameEn": "Dunbar's Number",
+      "domain": [
+        "חברה",
+        "ביולוגיה"
+      ],
+      "definition": "המוח האנושי מסוגל לנהל מערכות יחסים אמיתיות ויציבות עם לא יותר מ-150 אנשים בו-זמנית. זהו הגבול הקוגניטיבי לקהילה אנושית יציבה.",
+      "mechanism": "נאו-קורטקס אנושי מוגבל בעיבוד מורכבות חברתית. מנגנון ריצה עצבית של \"מה אחרים חושבים\" מוגבל ל-150.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "naked-mole-rat-law",
+        "murmuration-law",
+        "schelling-point"
+      ],
+      "source": "Robin Dunbar (1992), 'Neocortex size as a constraint on group size'",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "pareto-principle",
+      "name": "עקרון פארטו",
+      "nameEn": "Pareto Principle (80/20)",
+      "domain": [
+        "כלכלה",
+        "חברה"
+      ],
+      "definition": "ב-80% מהמקרים, 20% מהסיבות מייצרות 80% מהתוצאות. התפלגות שאינה אחידה — מיעוט של גורמים מייצר רוב ההשפעה.",
+      "mechanism": "חוק חזקה (Power Law): בחלוקה לא-אחידה, ההתפלגות מצייתת לחוק חזקה ולא לנורמל. מה שמוביל מוביל הרבה יותר.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "diminishing-returns",
+        "zipf-law",
+        "minority-rule"
+      ],
+      "source": "Vilfredo Pareto (1896)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "zipf-law",
+      "name": "חוק זיפ",
+      "nameEn": "Zipf's Law",
+      "domain": [
+        "תרבות",
+        "עיר",
+        "ביולוגיה"
+      ],
+      "definition": "המילה השנייה הנפוצה ביותר בשפה מופיעה בחצי מתדירות הראשונה. השלישית — בשליש. ברשימות רבות בטבע ובתרבות — הדירוג n מופיע 1/n פעמים.",
+      "mechanism": "מינימיזציה סימולטנית של מאמץ הדובר ומאמץ השומע. הוצג גם בגדלי ערים, עושר, חברות, מין — בטבע ובחברה.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "pareto-principle",
+        "peto-paradox"
+      ],
+      "source": "George Kingsley Zipf (1949), 'Human Behavior and the Principle of Least Effort'",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "conways-law",
+      "name": "חוק קונווי",
+      "nameEn": "Conway's Law",
+      "domain": [
+        "תרבות",
+        "כלכלה"
+      ],
+      "definition": "ארגונים תמיד מייצרים מערכות שמשקפות את מבנה התקשורת הפנים-ארגוני שלהם. עיצוב מוצר = מפת הארגון.",
+      "mechanism": "מה שנמצא בגבולות הארגון (טיפול קל) יצוף לממשקים; מה שחוצה גבולות (טיפול קשה) יישאר רופף.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "dunbar-number",
+        "murmuration-law"
+      ],
+      "source": "Melvin Conway (1968)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "metcalfe-law",
+      "name": "חוק מטקאלף",
+      "nameEn": "Metcalfe's Law",
+      "domain": [
+        "כלכלה",
+        "חברה"
+      ],
+      "definition": "ערך רשת גדל בריבוע מספר המשתמשים. 10 משתמשים = 100 ערך; 100 משתמשים = 10,000 ערך. ההצטרפות של כל משתמש נוסף מועילה לכל הקיימים.",
+      "mechanism": "כל זוג חדש של משתמשים = קשר תקשורת חדש. מספר הקשרים = n*(n-1)/2 ≈ n².",
+      "evidenceStrength": 4,
+      "correlations": [
+        "social-contagion",
+        "wave-law",
+        "pareto-principle"
+      ],
+      "source": "Robert Metcalfe (1980), 'Ethernet'",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "brooks-law",
+      "name": "חוק ברוקס",
+      "nameEn": "Brooks' Law",
+      "domain": [
+        "תרבות",
+        "כלכלה"
+      ],
+      "definition": "הוספת כוח אדם לפרויקט מאחר — מאחרת אותו עוד יותר. תקשורת גדלה כריבוע; הכנסת אנשים חדשים עולה זמן הדרכה ותיאום.",
+      "mechanism": "כל עובד חדש = n קשרי תקשורת חדשים עם כל הקיימים. מתחת לסף קריטי — עלות גבוהה מהתועלת.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "dunbar-number",
+        "conways-law",
+        "diminishing-returns"
+      ],
+      "source": "Fred Brooks (1975), 'The Mythical Man-Month'",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "goodhart-law",
+      "name": "חוק גודהארט",
+      "nameEn": "Goodhart's Law",
+      "domain": [
+        "כלכלה",
+        "חברה"
+      ],
+      "definition": "כשמדד הופך למטרה — הוא מפסיק להיות מדד טוב. ניסיון למקסם מדד גורם לעיוות שלו ולאיבוד הקשר עם מה שנועד למדוד.",
+      "mechanism": "כשיש תמריצים על מדד ספציפי, אנשים מאופטמים למדד ולא למה שהוא מייצג. עיוות פוגע בתוקף המדד.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "information-cascade",
+        "conways-law"
+      ],
+      "source": "Charles Goodhart (1975)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "hebbs-law",
+      "name": "חוק הב",
+      "nameEn": "Hebb's Law",
+      "domain": [
+        "ביולוגיה",
+        "תרבות"
+      ],
+      "definition": "נוירונים שיורים יחד — מתחברים יחד. כל חזרה מחזקת את הקשר העצבי. למידה = הידוק קשרים; שכחה = הרפיתם.",
+      "mechanism": "פלסטיות סינפטית: חיזוק LTP של סינפסות שהופעלו בו-זמנית. ביולוגיה של הרגל, מיומנות וטראומה.",
+      "evidenceStrength": 5,
+      "correlations": [
+        "skill-transfer",
+        "social-contagion"
+      ],
+      "source": "Donald Hebb (1949)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "paradigm-shift",
+      "name": "חוק שינוי הפרדיגמה",
+      "nameEn": "Paradigm Shift",
+      "domain": [
+        "מדע",
+        "תרבות"
+      ],
+      "definition": "המדע לא מתקדם בקו רציף. חריגות נערמות בשקט, עד שהתמונה כולה מתחלפת בבת אחת.",
+      "mechanism": "קהילה מדעית עובדת בתוך מסגרת מוסכמת, ודוחה חריגות כטעויות מדידה. כשהחריגות עוברות סף, המסגרת נכנסת למשבר, ודור חדש מאמץ מסגרת אחרת.",
+      "evidenceStrength": 3,
+      "correlations": [
+        "information-cascade",
+        "minority-rule",
+        "chestertons-fence",
+        "file-drawer"
+      ],
+      "source": "Thomas S. Kuhn, The Structure of Scientific Revolutions (1962)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "multiple-discovery",
+      "name": "חוק התגלית המרובה",
+      "nameEn": "Multiple Discovery",
+      "domain": [
+        "מדע",
+        "תרבות"
+      ],
+      "definition": "תגליות גדולות מתגלות לעתים קרובות פעמיים, בידי אנשים שלא ידעו זה על זה.",
+      "mechanism": "כשהידע, הכלים והשאלות כבר מונחים על השולחן של תקופה, כמה חוקרים מגיעים לאותו צעד בנפרד. התיאום בא מהסביבה המשותפת, ולא ממרכז שמכוון.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "murmuration-law",
+        "schelling-point",
+        "conways-law",
+        "lotka-law"
+      ],
+      "source": "Robert K. Merton, Singletons and Multiples in Scientific Discovery (1961); Ogburn & Thomas (1922)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "team-size-law",
+      "name": "חוק גודל הצוות",
+      "nameEn": "Small Teams Disrupt, Large Teams Develop",
+      "domain": [
+        "מדע",
+        "חברה"
+      ],
+      "definition": "צוותים קטנים פורצים כיוונים חדשים. צוותים גדולים מפתחים את מה שכבר ידוע.",
+      "mechanism": "כשצוות גדל, עולה מחיר התיאום, והוא נשען על רעיונות מבוססים שקל להסכים עליהם. צוות קטן יכול להמר על רעיון ישן או שולי, ולכן הוא זה שמשנה כיוון.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "brooks-law",
+        "dunbar-number",
+        "urban-scaling",
+        "eroom-law"
+      ],
+      "source": "Wu, Wang & Evans, Nature (2019)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "eroom-law",
+      "name": "חוק ארום",
+      "nameEn": "Eroom's Law",
+      "domain": [
+        "מדע",
+        "כלכלה"
+      ],
+      "definition": "מספר התרופות החדשות לכל מיליארד דולר של מחקר ופיתוח ירד בחצי בערך כל 9 שנים, מאז 1950.",
+      "mechanism": "התגליות הקלות נקטפו ראשונות. כל תרופה חדשה צריכה לנצח את כל הקודמות, והרף הרגולטורי עולה. ההשקעה גדלה, והתפוקה לכל שקל יורדת.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "diminishing-returns",
+        "human-performance-ceiling",
+        "parkinson-law",
+        "team-size-law"
+      ],
+      "source": "Scannell, Blanckley, Boldon & Warrington, Nature Reviews Drug Discovery (2012)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "lotka-law",
+      "name": "חוק לוטקה",
+      "nameEn": "Lotka's Law",
+      "domain": [
+        "מדע",
+        "תרבות"
+      ],
+      "definition": "מעט חוקרים כותבים את רוב המאמרים. מספר הכותבים של n מאמרים קטן בערך לפי n בריבוע.",
+      "mechanism": "פרסום מוליד פרסום. מי שכבר פרסם מקבל מימון, שותפים וניסיון, ולכן מפרסם שוב. רוב הכותבים נעצרים אחרי מאמר אחד, ומיעוט קטן ממשיך בלי סוף.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "zipf-law",
+        "pareto-principle",
+        "matthew-effect",
+        "multiple-discovery"
+      ],
+      "source": "Alfred J. Lotka, Journal of the Washington Academy of Sciences (1926)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    },
+    {
+      "id": "file-drawer",
+      "name": "חוק המגירה",
+      "nameEn": "File Drawer Problem",
+      "domain": [
+        "מדע",
+        "חברה"
+      ],
+      "definition": "ניסויים שלא מצאו דבר נשארים במגירה. לכן הספרות המדעית נראית בטוחה יותר ממה שהיא באמת.",
+      "mechanism": "לכל חוקר משתלם לפרסם רק תוצאה חיובית, כי רק היא מתקבלת לכתב עת. כל החלטה כזו הגיונית לבדה, אבל יחד הן מעוותות את הידע של כולם.",
+      "evidenceStrength": 4,
+      "correlations": [
+        "goodhart-law",
+        "tragedy-of-commons",
+        "paradigm-shift"
+      ],
+      "source": "Robert Rosenthal, Psychological Bulletin (1979); Turner et al., NEJM (2008)",
+      "sourceRepo": "Anat1969/ChokTarbut-GH",
+      "sourceCommit": "dfc3164"
+    }
+  ]
+}
