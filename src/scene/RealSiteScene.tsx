@@ -16,7 +16,7 @@ export type Marker = { x: number; y: number; color: string; label: string };
 export type ShadowOverlay = { grid: Uint8Array; n: number; cellM: number } | null;
 export type LayerVisibility = { buildings: boolean; trees: boolean; hydrants: boolean; lamps: boolean; fire: boolean; conflictsOnly: boolean };
 
-export function RealSiteScene({ model, layers, shadow, markers = [] }: { model: RealModel; layers: LayerVisibility; shadow: ShadowOverlay; markers?: Marker[] }) {
+export function RealSiteScene({ model, layers, shadow, markers = [], heightClass = "h-[60vh] min-h-[360px]" }: { model: RealModel; layers: LayerVisibility; shadow: ShadowOverlay; markers?: Marker[]; heightClass?: string }) {
   const mount = useRef<HTMLDivElement>(null);
   const group = useRef<THREE.Group | null>(null);
 
@@ -173,5 +173,5 @@ export function RealSiteScene({ model, layers, shadow, markers = [] }: { model: 
     }
   }, [layers, model]);
 
-  return <div ref={mount} className="h-[60vh] min-h-[360px] w-full border border-[var(--color-line)]" role="img" aria-label="תצוגה תלת-ממדית של נאות ספיר" />;
+  return <div ref={mount} className={`${heightClass} w-full border border-[var(--color-line)]`} role="img" aria-label="תצוגה תלת-ממדית של נאות ספיר" />;
 }
