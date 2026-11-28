@@ -1,11 +1,18 @@
 import { BackButton } from "../components/Shell";
 import { CASE_1887 } from "../data/cases/naot-sapir-1887";
+import full from "../data/cases/tik-1887.generated.json";
+import { compareScenarios } from "../engine/case-compare";
+import { useState } from "react";
 
 const CLASS_LABEL = { "עובדה": "עובדה", "פרשנות": "פרשנות", "הנחה": "הנחה" } as const;
 const STATUS_LABEL = { no: "לא תואם", na: "לא רלוונטי כרגע" } as const;
 
 export function CaseNaot() {
   const c = CASE_1887;
+  const [topic, setTopic] = useState<string>("הכול");
+  const topics = ["הכול", ...Array.from(new Set(full.requirements.map((r) => r.topic)))];
+  const shown = full.requirements.filter((r) => topic === "הכול" || r.topic === topic);
+  const scenarios = compareScenarios(full.lots, full.parking!, c.units.designBookletTotal, c.units.planTotal);
   return (
     <section className="space-y-6">
       <BackButton />
@@ -54,6 +61,41 @@ export function CaseNaot() {
           {c.openQuestions.map((q) => <li key={q}>{q}</li>)}
         </ul>
       </div>
-    </section>
+    
+      <div className="space-y-2">
+        <h2 className="font-medium">השוואת תרחישים (מקור מלא, {full.plan})</h2>
+        <table className="w-full text-sm">
+          <thead><tr className="border-b border-[var(--color-line)] text-right"><th className="py-2">תרחיש</th><th>יח"ד</th><th>שטח מגורים (מ"ר)</th><th>חניות נדרשות</th><th>חניות מוצעות</th></tr></thead>
+          <tbody>
+            {scenarios.map((sc) => (
+              <tr key={sc.id} className="border-b border-[var(--color-line)]">
+                <td className="py-2">{sc.label}</td><td>{sc.units}</td><td>{sc.residentialAreaM2.toLocaleString("he-IL")}</td><td>{sc.parkingRequired}</td><td>{sc.parkingProposed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {scenarios.map((sc) => (
+          <p key={sc.id + "a"} className="text-xs text-[var(--color-gray)]">{sc.label}: {sc.assumptions.join(" ")}</p>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="font-medium">הוראות התכנית ({full.requirements.length}), עם ציטוט ומקור</h2>
+        <div role="group" aria-label="סינון לפי נושא" className="flex flex-wrap gap-2">
+          {topics.map((t) => (
+            <button key={t} aria-pressed={topic === t} onClick={() => setTopic(t)} className={`px-2 py-1 text-xs ${topic === t ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "border border-[var(--color-line)]"}`}>{t}</button>
+          ))}
+        </div>
+        <ul className="space-y-2 text-sm">
+          {shown.map((r) => (
+            <li key={r.id} className="border border-[var(--color-line)] p-3">
+              <div className="font-medium">{r.topic}, סעיף {r.section} (עמ' {r.page})</div>
+              <div>{r.text}</div>
+              <div className="text-xs text-[var(--color-gray)]">ציטוט: {r.quote}</div>
+            </li>
+          ))}
+        </ul>
+      </div>
+</section>
   );
 }
