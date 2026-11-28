@@ -6,6 +6,7 @@ const NAV: { route: Route; label: string }[] = [
   { route: "model", label: "מודל" },
   { route: "knowledge", label: "ידע" },
   { route: "analysis", label: "חלופות" },
+  { route: "sources", label: "מקורות" },
   { route: "decisions", label: "החלטות" },
 ];
 
