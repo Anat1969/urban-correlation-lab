@@ -7,40 +7,16 @@ import { allPlacements, type GeoInput } from "../engine/ideas-geo";
 import { CATEGORY_COLOR, DOMAIN_CATEGORY } from "../data/infra-visual";
 import { groundShadowGrid } from "../engine/shadow-map";
 import { sunPosition } from "../engine/sun";
-import { distancePointToPolygon, pointInPolygon, polygonArea } from "../engine/ideal";
+import { polygonArea } from "../engine/ideal";
 import data from "../data/cases/tik-1887-model.generated.json";
+import { buildModel1887View, ASSUMED_BUILDING_HEIGHT_M, ASSUMED_CLEARANCE_M } from "../data/cases/model1887-view";
 import { CASE_1887 } from "../data/cases/naot-sapir-1887";
 
-// הנחה מוצהרת: מרחק הקרבה בין עץ למבנה. לא אושר על ידי מומחה. מסומנת בכל מקום שהיא משפיעה.
-const ASSUMED_CLEARANCE_M = 2;
-const ASSUMED_BUILDING_HEIGHT_M = 12;
 
 export function Model1887() {
   const [layers, setLayers] = useState<LayerVisibility>({ buildings: true, trees: true, hydrants: true, lamps: true, fire: true, conflictsOnly: false });
 
-  const model: RealModel = useMemo(() => {
-    const buildings = data.buildings.map((b) => {
-      const tower = data.towers.find((t) => t.lot === b.lot);
-      return {
-        id: b.id,
-        polygon: b.polygon as [number, number][],
-        heightM: tower ? tower.topM : ASSUMED_BUILDING_HEIGHT_M,
-        assumedHeight: !tower,
-      };
-    });
-    const trees = [
-      ...data.trees.proposed.map((t, i) => ({ id: `p${i}`, x: t.x, y: t.y, diameterM: t.diameterM, kind: "proposed" as const })),
-      ...data.trees.existingPreserved.map((t, i) => ({ id: `s${i}`, x: t.x, y: t.y, diameterM: t.diameterM, kind: "preserved" as const })),
-    ];
-    // הקונפליקטים נבדקים לעצים המוצעים בלבד, כמו במנוע המודל האידיאלי
-    const conflictTreeIds = new Set(
-      trees
-        .filter((t) => t.kind === "proposed")
-        .filter((t) => buildings.some((b) => pointInPolygon(t, b.polygon) || distancePointToPolygon(t, b.polygon) < t.diameterM / 2 + ASSUMED_CLEARANCE_M))
-        .map((t) => t.id),
-    );
-    return { buildings, trees, hydrants: data.water.hydrants, lamps: data.lamps, fire: data.fire, conflictTreeIds };
-  }, []);
+  const model: RealModel = useMemo(() => buildModel1887View().model, []);
 
   // שמש: יום 80 (21 במרץ) וקו רוחב 31.8, הנחה מוצהרת. שעה סולרית נבחרת בסליידר.
   const [hour, setHour] = useState(12);

@@ -15,7 +15,7 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${BASE}/#/`, { waitUntil: "networkidle" });
-    check(`בית נטען (${width}px)`, (await page.locator("h1").first().textContent())?.includes("מעבדת") ?? false);
+    check(`בית נטען (${width}px)`, (await page.locator("h1").first().textContent())?.includes("תשתיות שעובדות") ?? false);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`אין גלילה אופקית (${width}px)`, overflow === 0, `overflow=${overflow}`);
 

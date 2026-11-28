@@ -10,10 +10,12 @@ export function Projects() {
       <h1 className="text-2xl font-bold">פרויקטים</h1>
       <div className="space-y-2">
         <h2 className="font-medium">תיקים וכלים</h2>
-        <ul className="grid gap-2 md:grid-cols-4 text-sm">
+        <ul className="grid gap-2 md:grid-cols-3 text-sm">
           <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/case">נאות ספיר, תיק 1887</a></li>
           <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/model">מעבדת שכבות (דמה)</a></li>
           <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/ideal">מצב אידיאלי של התשתיות</a></li>
+          <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/knowledge">ידע וקורלציות</a></li>
+          <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/analysis">חלופות ומדידה</a></li>
           <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/sources">מקורות מחוברים ({CONNECTED_SOURCES.length})</a></li>
         </ul>
       </div>
