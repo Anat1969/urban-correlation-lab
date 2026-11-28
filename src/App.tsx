@@ -10,6 +10,7 @@ import { Sources } from "./pages/Sources";
 import { Decisions } from "./pages/Decisions";
 import { CaseNaot } from "./pages/CaseNaot";
 import { CaseDecision } from "./pages/CaseDecision";
+import { Model1887 } from "./pages/Model1887";
 
 function currentRoute(): Route {
   return parseRoute(window.location.hash);
@@ -34,6 +35,7 @@ export function App() {
       {route === "sources" && <Sources />}
       {route === "case" && <CaseNaot />}
       {route === "decide" && <CaseDecision />}
+      {route === "model1887" && <Model1887 />}
       {route === "decisions" && <Decisions />}
     </Shell>
   );

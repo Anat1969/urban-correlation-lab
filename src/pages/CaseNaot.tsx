@@ -2,6 +2,8 @@ import { BackButton } from "../components/Shell";
 import { CASE_1887 } from "../data/cases/naot-sapir-1887";
 import full from "../data/cases/tik-1887.generated.json";
 import { compareScenarios } from "../engine/case-compare";
+import { evaluateIdeal } from "../engine/ideal";
+import model1887 from "../data/cases/tik-1887-model.generated.json";
 import { useState } from "react";
 
 const CLASS_LABEL = { "עובדה": "עובדה", "פרשנות": "פרשנות", "הנחה": "הנחה" } as const;
@@ -12,11 +14,19 @@ export function CaseNaot() {
   const [topic, setTopic] = useState<string>("הכול");
   const topics = ["הכול", ...Array.from(new Set(full.requirements.map((r) => r.topic)))];
   const shown = full.requirements.filter((r) => topic === "הכול" || r.topic === topic);
+  const criteria = evaluateIdeal({
+    buildings: model1887.buildings.map((b) => ({ id: b.id, polygon: b.polygon.map(([x, y]) => [x, y] as [number, number]) })),
+    trees: model1887.trees.proposed,
+    hydrants: model1887.water.hydrants,
+    lamps: model1887.lamps,
+    fire: model1887.fire.map((f) => ({ x: f.x, y: f.y, w: f.w, h: f.h, angleRad: f.angleRad })),
+    runoff: model1887.runoff ? { share: model1887.runoff.share, targetShare: 0.75, volume: model1887.runoff.volume } : null,
+    siteAreaM2: model1887.siteAreaM2,
+  });
   const scenarios = compareScenarios(full.lots, full.parking!, c.units.designBookletTotal, c.units.planTotal);
   return (
     <section className="space-y-6">
       <BackButton />
-      <a href="#/decide" className="inline-block border border-[var(--color-ink)] px-4 py-2 text-sm font-medium">למסך החלטה</a>
       <h1 className="text-2xl font-bold">{c.title}, תיק {c.tik}</h1>
       <p className="text-sm text-[var(--color-gray)]">
         תב"ע {c.plan}. מקור: {c.source}. נתונים מועתקים מהריפו PLANS-GH ({c.sourceRevision}), לא נבדקו מחדש מול המסמך המקורי.
@@ -96,6 +106,24 @@ export function CaseNaot() {
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="font-medium">מודל אידיאלי מול המוצע: לכל שכבה יעד, ובין שכבות קונפליקטים</h2>
+        <p className="text-xs text-[var(--color-gray)]">יעד "מקור" נלקח מהמסמך. יעד "הנחה" טעון כיול מול מומחים. סטטוס "לא נמדד" אינו הצלחה.</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="border-b border-[var(--color-line)] text-right"><th className="py-2">שכבה</th><th>קריטריון</th><th>יעד</th><th>מדידה</th><th>סטטוס</th><th>בסיס</th></tr></thead>
+            <tbody>
+              {criteria.map((r) => (
+                <tr key={r.criterion} className="border-b border-[var(--color-line)] align-top">
+                  <td className="py-2">{r.layer}</td><td>{r.criterion}</td><td>{r.target}</td><td>{r.measured}</td>
+                  <td>{r.status === "met" ? "עובר" : r.status === "conflict" ? "קונפליקט" : "לא נמדד"}</td><td>{r.basis}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 </section>
   );
