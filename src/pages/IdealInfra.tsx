@@ -3,6 +3,7 @@ import { BackButton } from "../components/Shell";
 import { Button, QA } from "../components/ui";
 import { DOMAINS, buildEdges, domainName, narrate, triangles, type Edge } from "../data/infra";
 import { CATEGORY_COLOR, CATEGORY_LABEL, DOMAIN_CATEGORY, circleLayout } from "../data/infra-visual";
+import { IDEAS } from "../data/ideas";
 
 // מצב אידיאלי של התשתיות. לחיצה על שילוב בטבלה או בגרף פותחת פרטים בצד המסך.
 // כל מה שמוצג מסומן לפי מקורו: docs/02 בלבד, שאלות לבדיקה ולא כללי אצבע מאומתים.
@@ -23,6 +24,9 @@ export function IdealInfra() {
     (activeTri && activeTri.includes(e.a) && activeTri.includes(e.b)) ||
     (sel && [e.a, e.b].sort().join("|") === [...sel].sort().join("|")) ||
     false;
+
+  const ideaCount = (a: string, b: string) =>
+    IDEAS.filter((i) => [i.layers[0], i.layers[1]].sort().join("|") === [a, b].sort().join("|")).length;
 
   const cellMark = (a: string, b: string) => {
     if (a === b) return "";
@@ -138,6 +142,11 @@ export function IdealInfra() {
                               </button>
                             ) : (
                               <span className="text-[var(--gray-3)]" aria-hidden="true">·</span>
+                            )}
+                            {row.id !== col.id && ideaCount(row.id, col.id) > 0 && (
+                              <span className="ml-0.5 text-[10px] font-bold" style={{ color: CATEGORY_COLOR[DOMAIN_CATEGORY[row.id]] }} title="רעיונות לשילוב זה">
+                                {ideaCount(row.id, col.id)}
+                              </span>
                             )}
                           </td>
                         );
