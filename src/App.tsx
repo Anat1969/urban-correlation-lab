@@ -8,7 +8,6 @@ import { Knowledge } from "./pages/Knowledge";
 import { Analysis } from "./pages/Analysis";
 import { Sources } from "./pages/Sources";
 import { Decisions } from "./pages/Decisions";
-import { Placeholder } from "./pages/Placeholder";
 
 function currentRoute(): Route {
   return parseRoute(window.location.hash);

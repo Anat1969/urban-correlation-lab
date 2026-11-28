@@ -34,7 +34,8 @@ export function SiteScene({ view, preset = "iso", onSelect, onError }: Props) {
     meshes: Map<string, { mesh: THREE.Mesh; base: THREE.Vector3; layer: LayerId }>;
   } | null>(null);
 
-  // יצירת הסצנה פעם אחת
+  // יצירת הסצנה פעם אחת; התבנית ההתחלתית נקבעת כאן, והשינויים מטופלים בנפרד
+  const initialPreset = useRef(preset);
   useEffect(() => {
     const mount = mountRef.current!;
     let renderer: THREE.WebGLRenderer;
@@ -51,7 +52,7 @@ export function SiteScene({ view, preset = "iso", onSelect, onError }: Props) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#ffffff");
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
-    camera.position.set(...PRESET_POS[preset]);
+    camera.position.set(...PRESET_POS[initialPreset.current]);
     camera.lookAt(0, 0, 0);
 
     scene.add(new THREE.HemisphereLight("#ffffff", "#555555", 1.6));
