@@ -3,7 +3,7 @@ import { BackButton } from "../components/Shell";
 import { Button, QA } from "../components/ui";
 import { DOMAINS, buildEdges, domainName, narrate, triangles, type Edge } from "../data/infra";
 import { CATEGORY_COLOR, CATEGORY_LABEL, DOMAIN_CATEGORY, circleLayout } from "../data/infra-visual";
-import { IDEAS } from "../data/ideas";
+import { IDEAS, type Idea } from "../data/ideas";
 
 type Tab = "graph" | "table" | "triangles" | "questions";
 const TABS: { id: Tab; label: string }[] = [
@@ -41,9 +41,50 @@ export function IdealInfra() {
     (activeTri && activeTri.includes(e.a) && activeTri.includes(e.b)) ||
     (sel !== null && [e.a, e.b].sort().join("|") === [...sel].sort().join("|"));
 
+  const focusIdeas: Idea[] = focus ? IDEAS.filter((i) => i.layers.includes(focus)) : [];
+  const focusNeighbors = focus
+    ? edges
+        .filter((e) => e.a === focus || e.b === focus)
+        .map((e) => ({ other: e.a === focus ? e.b : e.a, declaredBy: e.declaredBy }))
+    : [];
+
   const panel = (
     <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-live="polite" aria-label="פרטים">
-      {activeTri ? (
+      {focus && !activeTri && !sel ? (
+        <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[focus]]}` }}>
+          <h2 className="font-medium">{domainName(focus)}</h2>
+          <QA question="שאלות לבדיקה" answer={DOMAINS.find((d) => d.id === focus)!.checks.join(", ")} />
+          <div className="space-y-1">
+            <p className="font-medium">מחוברת ל-{focusNeighbors.length} תשתיות</p>
+            <ul className="space-y-1">
+              {focusNeighbors.map((n) => (
+                <li key={n.other}>
+                  <button className="underline" onClick={() => { setSel([focus, n.other]); setFocus(null); }}>
+                    {domainName(n.other)}
+                  </button>{" "}
+                  <span className="text-xs text-[var(--gray-4)]">({n.declaredBy === "שניהם" ? "הדדי" : "חד-צדדי"})</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <p className="font-medium">רעיונות תכנון לתשתית הזו ({focusIdeas.length})</p>
+            {focusIdeas.length === 0 && <p className="text-[var(--gray-4)]">אין עדיין רעיון מנוסח לתשתית הזו.</p>}
+            {focusIdeas.map((idea) => {
+              const other = idea.layers.find((l) => l !== focus) ?? focus;
+              return (
+                <div key={idea.id} className="space-y-1 border-t border-[var(--gray-2)] pt-2">
+                  <p className="text-xs text-[var(--gray-4)]">בקורלציה עם {domainName(other)}</p>
+                  <p><span className="insight">{idea.directive}</span></p>
+                  <p className="text-xs text-[var(--gray-4)]">{idea.rationale}</p>
+                  <p className="text-xs"><span className="insight">לאימות:</span> {idea.verify}</p>
+                  {idea.kind === "text" && <p className="text-xs text-[var(--gray-4)]">{idea.note}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : activeTri ? (
         <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm">
           <h2 className="font-medium">שלשה</h2>
           <p><span className="insight">{narrate(activeTri, edges)}</span></p>
@@ -70,7 +111,7 @@ export function IdealInfra() {
         </div>
       ) : (
         <div className="border border-[var(--gray-2)] p-4 text-sm text-[var(--gray-4)]">
-          לחצו על תא בטבלה, על קשר בגרף, או על שלשה. הפרטים יופיעו כאן, לצד התוכן.
+          לחצו על תשתית בגרף כדי לראות את הרעיונות שלה, או על תא בטבלה לשילוב אחד.
         </div>
       )}
     </aside>
@@ -141,8 +182,8 @@ export function IdealInfra() {
                     role="button"
                     tabIndex={0}
                     aria-label={`תחום ${domainName(id)}`}
-                    onClick={() => setFocus(focus === id ? null : id)}
-                    onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") setFocus(focus === id ? null : id); }}
+                      onClick={() => { setFocus(focus === id ? null : id); setSel(null); setTriIdx(null); }}
+                    onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { setFocus(focus === id ? null : id); setSel(null); setTriIdx(null); } }}
                   />
                 </g>
               );
