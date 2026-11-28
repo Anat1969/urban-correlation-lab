@@ -11,6 +11,7 @@ describe("ניתוב", () => {
     expect(parseRoute("#knowledge")).toBe("knowledge");
     expect(parseRoute("#/decisions")).toBe("decisions");
     expect(parseRoute("#/model")).toBe("model");
+    expect(parseRoute("#/case")).toBe("case");
   });
   it("נתיב לא ידוע חוזר לבית", () => {
     expect(parseRoute("#/nope")).toBe("home");
