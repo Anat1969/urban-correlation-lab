@@ -44,6 +44,10 @@ const out = {
     classification: "עובדה",
   },
   lamps: pts(m.obj.lamp).map(([x, y]) => ({ x, y })),
+  benches: pts(m.obj.bench).map(([x, y]) => ({ x, y })),
+  entries: pts(m.obj.entry).map(([x, y]) => ({ x, y })),
+  wasteLifts: pts(m.obj.wasteLift).map(([x, y]) => ({ x, y })),
+  wasteInlets: pts(m.obj.wasteInlet).map(([x, y]) => ({ x, y })),
   fire: (m.obj.fire ?? []).map((r) => ({ x: r[0], y: r[1], w: r[2], h: r[3], angleRad: r[4] })),
   runoff: man.runoff ?? null,
 };

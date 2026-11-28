@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { BackButton } from "../components/Shell";
 import { Button, Output } from "../components/ui";
-import { RealSiteScene, type LayerVisibility, type RealModel, type ShadowOverlay } from "../scene/RealSiteScene";
+import { RealSiteScene, type LayerVisibility, type Marker, type RealModel, type ShadowOverlay } from "../scene/RealSiteScene";
+import { IDEAS } from "../data/ideas";
+import { allPlacements, type GeoInput } from "../engine/ideas-geo";
+import { CATEGORY_COLOR, DOMAIN_CATEGORY } from "../data/infra-visual";
 import { groundShadowGrid } from "../engine/shadow-map";
 import { sunPosition } from "../engine/sun";
 import { distancePointToPolygon, pointInPolygon, polygonArea } from "../engine/ideal";
@@ -55,6 +58,38 @@ export function Model1887() {
     return { grid, n, cellM };
   }, [model, hour, showShadow]);
 
+  // הצעות בין שכבות: מיקומים מחושבים מהנתונים, ורק הצעות שמופיעות כמיקום מוצגות במרחב
+  const geo: GeoInput = useMemo(
+    () => ({
+      benches: data.benches,
+      lamps: data.lamps,
+      trees: [...data.trees.proposed, ...data.trees.existingPreserved].map((t) => ({ x: t.x, y: t.y })),
+      entries: data.entries,
+      wasteLifts: data.wasteLifts,
+      buildings: model.buildings.map((b) => ({ polygon: b.polygon, heightM: b.heightM })),
+    }),
+    [model],
+  );
+  const placements = useMemo(() => allPlacements(geo), [geo]);
+  const [activeIdeas, setActiveIdeas] = useState<Set<string>>(new Set());
+  const toggleIdea = (id: string) =>
+    setActiveIdeas((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const markers: Marker[] = useMemo(
+    () =>
+      placements
+        .filter((p) => activeIdeas.has(p.ideaId))
+        .map((p) => {
+          const idea = IDEAS.find((i) => i.id === p.ideaId)!;
+          return { x: p.x, y: p.y, color: CATEGORY_COLOR[DOMAIN_CATEGORY[idea.layers[0]]], label: p.label };
+        }),
+    [placements, activeIdeas],
+  );
+
   const set = (k: keyof LayerVisibility) => setLayers((s) => ({ ...s, [k]: !s[k] }));
   const conflictCount = model.conflictTreeIds.size;
   const builtArea = model.buildings.reduce((s, b) => s + polygonArea(b.polygon), 0);
@@ -67,7 +102,7 @@ export function Model1887() {
         הגיאומטריה מ-PLANS-GH (קומיט {data.sourceCommit}). ההנחות מסומנות: מרחק הקרבה {ASSUMED_CLEARANCE_M} מ', וגובה מבנה {ASSUMED_BUILDING_HEIGHT_M} מ' במבנה ללא מגדל מזוהה. לא אושרו על ידי מומחה.
       </p>
 
-      <RealSiteScene model={model} layers={layers} shadow={shadow} />
+      <RealSiteScene model={model} layers={layers} shadow={shadow} markers={markers} />
 
       <div className="space-y-2">
         <label className="block text-sm" htmlFor="hour">שעה סולרית: {hour.toFixed(1)} (הנחה: 21 במרץ, קו רוחב 31.8)</label>
@@ -94,6 +129,34 @@ export function Model1887() {
         </div>
         <p className="text-xs text-[var(--color-gray)]">עץ באדום = קונפליקט לפי ההנחה. גובה מגדל לפי תחתית המגדל במודל המקור.</p>
       </div>
-    </section>
+    
+      <div className="space-y-3">
+        <h2 className="font-medium">רעיונות בין שכבות</h2>
+        <p className="text-xs text-[var(--gray-4)]">
+          הצעות תכנוניות, לא מאומתות. מיקום מחושב מהנתונים כשניתן. רעיון בלי מיקום במודל מסומן.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {IDEAS.map((idea) => {
+            const count = placements.filter((p) => p.ideaId === idea.id).length;
+            const on = activeIdeas.has(idea.id);
+            const color = CATEGORY_COLOR[DOMAIN_CATEGORY[idea.layers[0]]];
+            return (
+              <div key={idea.id} className="border border-[var(--gray-2)] p-3 space-y-2 text-sm" style={{ borderRightWidth: 4, borderRightColor: color }}>
+                <div className="font-medium">{idea.directive}</div>
+                <p className="text-xs text-[var(--gray-4)]">{idea.rationale}</p>
+                <p className="text-xs"><span className="insight">לאימות:</span> {idea.verify}</p>
+                {idea.kind === "computed" ? (
+                  <Button variant={on ? "primary" : "secondary"} aria-pressed={on} onClick={() => toggleIdea(idea.id)}>
+                    {on ? "הסתר במודל" : `הצג במודל (${count})`}
+                  </Button>
+                ) : (
+                  <p className="text-xs text-[var(--gray-4)]">{idea.note}</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+</section>
   );
 }

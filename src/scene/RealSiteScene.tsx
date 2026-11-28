@@ -12,10 +12,11 @@ export type RealModel = {
   fire: { x: number; y: number; w: number; h: number; angleRad: number }[];
   conflictTreeIds: Set<string>;
 };
+export type Marker = { x: number; y: number; color: string; label: string };
 export type ShadowOverlay = { grid: Uint8Array; n: number; cellM: number } | null;
 export type LayerVisibility = { buildings: boolean; trees: boolean; hydrants: boolean; lamps: boolean; fire: boolean; conflictsOnly: boolean };
 
-export function RealSiteScene({ model, layers, shadow }: { model: RealModel; layers: LayerVisibility; shadow: ShadowOverlay }) {
+export function RealSiteScene({ model, layers, shadow, markers = [] }: { model: RealModel; layers: LayerVisibility; shadow: ShadowOverlay; markers?: Marker[] }) {
   const mount = useRef<HTMLDivElement>(null);
   const group = useRef<THREE.Group | null>(null);
 
@@ -97,6 +98,18 @@ export function RealSiteScene({ model, layers, shadow }: { model: RealModel; lay
       g.add(m);
     }
 
+    for (const mk of markers) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6, 5, 10), new THREE.MeshStandardMaterial({ color: mk.color, emissive: mk.color, emissiveIntensity: 0.25 }));
+      cone.rotation.x = Math.PI;
+      cone.position.set(mk.x, 9, -mk.y);
+      cone.userData = { kind: "marker" };
+      g.add(cone);
+      const base = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.8, 24), new THREE.MeshBasicMaterial({ color: mk.color, side: THREE.DoubleSide }));
+      base.rotation.x = -Math.PI / 2;
+      base.position.set(mk.x, 0.08, -mk.y);
+      g.add(base);
+    }
+
     if (shadow) {
       const data = new Uint8Array(shadow.n * shadow.n * 4);
       for (let k = 0; k < shadow.n * shadow.n; k++) {
@@ -148,7 +161,7 @@ export function RealSiteScene({ model, layers, shadow }: { model: RealModel; lay
     };
     // הסצנה נבנית פעם אחת; שינוי שכבות מטופל בנפרד
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model, shadow]);
+  }, [model, shadow, markers]);
 
   useEffect(() => {
     const g = group.current;
