@@ -4,6 +4,9 @@ import { Button, QA } from "../components/ui";
 import { DOMAINS, buildEdges, domainName, narrate, triangles, type Edge } from "../data/infra";
 import { CATEGORY_COLOR, CATEGORY_LABEL, DOMAIN_CATEGORY, circleLayout } from "../data/infra-visual";
 import { IDEAS, type Idea } from "../data/ideas";
+import { RealSiteScene, type Marker } from "../scene/RealSiteScene";
+import { buildModel1887View } from "../data/cases/model1887-view";
+import { allMarkers1887, ideaIdsFor, placementsForLayers } from "../data/cases/model1887-markers";
 
 type Tab = "graph" | "table" | "triangles" | "questions";
 const TABS: { id: Tab; label: string }[] = [
@@ -23,6 +26,9 @@ export function IdealInfra() {
   const [sel, setSel] = useState<[string, string] | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [triIdx, setTriIdx] = useState<number | null>(null);
+  const [ideaIdx, setIdeaIdx] = useState(0);
+  const model = useMemo(() => buildModel1887View().model, []);
+  const allPlace = useMemo(() => allMarkers1887(), []);
 
   const findEdge = (a: string, b: string): Edge | undefined =>
     edges.find((e) => [e.a, e.b].sort().join("|") === [a, b].sort().join("|"));
@@ -41,7 +47,18 @@ export function IdealInfra() {
     (activeTri && activeTri.includes(e.a) && activeTri.includes(e.b)) ||
     (sel !== null && [e.a, e.b].sort().join("|") === [...sel].sort().join("|"));
 
-  const focusIdeas: Idea[] = focus ? IDEAS.filter((i) => i.layers.includes(focus)) : [];
+  const ctxLayers: string[] = activeTri ? [...activeTri] : sel ? [sel[0], sel[1]] : focus ? [focus] : [];
+  const ctxIdeas: Idea[] = IDEAS.filter((i) => ideaIdsFor(ctxLayers).has(i.id));
+  const shownIdea: Idea | undefined = ctxIdeas[Math.min(ideaIdx, Math.max(ctxIdeas.length - 1, 0))];
+  const markers: Marker[] = useMemo(
+    () =>
+      placementsForLayers(allPlace, ctxLayers).map((pl) => {
+        const idea = IDEAS.find((i) => i.id === pl.ideaId)!;
+        return { x: pl.x, y: pl.y, color: CATEGORY_COLOR[DOMAIN_CATEGORY[idea.layers[0]]], label: pl.label };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allPlace, ctxLayers.join("|")],
+  );
   const focusNeighbors = focus
     ? edges
         .filter((e) => e.a === focus || e.b === focus)
@@ -50,6 +67,16 @@ export function IdealInfra() {
 
   const panel = (
     <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-live="polite" aria-label="פרטים">
+      <div className="space-y-1">
+        <p className="text-xs text-[var(--gray-4)]">{ctxLayers.length ? `פתרונות במודל: ${ctxLayers.map(domainName).join(" ו")}` : "פתרונות במודל: בחרו תשתית או שילוב"}</p>
+        <RealSiteScene
+          model={model}
+          layers={{ buildings: true, trees: true, hydrants: true, lamps: true, fire: true, conflictsOnly: false }}
+          shadow={null}
+          markers={markers}
+          heightClass="h-[260px]"
+        />
+      </div>
       {focus && !activeTri && !sel ? (
         <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[focus]]}` }}>
           <h2 className="font-medium">{domainName(focus)}</h2>
@@ -67,27 +94,13 @@ export function IdealInfra() {
               ))}
             </ul>
           </div>
-          <div className="space-y-2">
-            <p className="font-medium">רעיונות תכנון לתשתית הזו ({focusIdeas.length})</p>
-            {focusIdeas.length === 0 && <p className="text-[var(--gray-4)]">אין עדיין רעיון מנוסח לתשתית הזו.</p>}
-            {focusIdeas.map((idea) => {
-              const other = idea.layers.find((l) => l !== focus) ?? focus;
-              return (
-                <div key={idea.id} className="space-y-1 border-t border-[var(--gray-2)] pt-2">
-                  <p className="text-xs text-[var(--gray-4)]">בקורלציה עם {domainName(other)}</p>
-                  <p><span className="insight">{idea.directive}</span></p>
-                  <p className="text-xs text-[var(--gray-4)]">{idea.rationale}</p>
-                  <p className="text-xs"><span className="insight">לאימות:</span> {idea.verify}</p>
-                  {idea.kind === "text" && <p className="text-xs text-[var(--gray-4)]">{idea.note}</p>}
-                </div>
-              );
-            })}
-          </div>
+          <IdeaTabs ideas={ctxIdeas} index={ideaIdx} onPick={setIdeaIdx} shown={shownIdea} />
         </div>
       ) : activeTri ? (
         <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm">
           <h2 className="font-medium">שלשה</h2>
           <p><span className="insight">{narrate(activeTri, edges)}</span></p>
+          <IdeaTabs ideas={ctxIdeas} index={ideaIdx} onPick={setIdeaIdx} shown={shownIdea} />
           {activeTri.map((id) => (
             <QA key={id} question={domainName(id)} answer={DOMAINS.find((d) => d.id === id)!.checks.join(", ")} />
           ))}
@@ -99,7 +112,7 @@ export function IdealInfra() {
             <>
               <p><span className="insight">{selEdge.declaredBy === "שניהם" ? "ממשק הדדי: שני התחומים מצהירים עליו." : "ממשק חד-צדדי: רק אחד מהתחומים מצהיר עליו."}</span></p>
               <p className="text-[var(--gray-4)]">{narrate([sel[0], sel[1]], edges)}</p>
-              <p className="text-xs">רעיונות לשילוב זה: {ideaCount(sel[0], sel[1])}</p>
+              <IdeaTabs ideas={ctxIdeas} index={ideaIdx} onPick={setIdeaIdx} shown={shownIdea} />
               {sel.map((id) => (
                 <QA key={id} question={`שאלות לבדיקה: ${domainName(id)}`} answer={DOMAINS.find((d) => d.id === id)!.checks.join(", ")} />
               ))}
@@ -245,19 +258,15 @@ export function IdealInfra() {
 
       {tab === "triangles" && (
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <ul className="space-y-2 text-sm">
-            {tris.slice(0, 12).map((t, i) => (
-              <li key={t.join("-")}>
-                <button
-                  className={`w-full border-r-2 pr-3 text-right ${triIdx === i ? "border-[var(--color-burgundy)] bg-[var(--gray-1)]" : "border-[var(--gray-3)]"}`}
-                  aria-pressed={triIdx === i}
-                  onClick={() => { setTriIdx(i); setSel(null); }}
-                >
-                  {t.map(domainName).join(" · ")}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-3">
+            <p className="text-sm">שלשה {triIdx === null ? 1 : triIdx + 1} מתוך {tris.length}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" disabled={triIdx === null || triIdx === 0} onClick={() => { setTriIdx((i) => (i ?? 1) - 1); setIdeaIdx(0); setSel(null); }}>הקודמת</Button>
+              <Button variant="secondary" disabled={tris.length === 0 || (triIdx !== null && triIdx >= tris.length - 1)} onClick={() => { setTriIdx((i) => (i === null ? 0 : i + 1)); setIdeaIdx(0); setSel(null); }}>הבאה</Button>
+            </div>
+            {activeTri && <p className="border-r-2 border-[var(--color-burgundy)] pr-3 text-sm">{activeTri.map(domainName).join(" · ")}</p>}
+            {triIdx === null && <p className="text-sm text-[var(--gray-4)]">לחצו "הבאה" כדי להתחיל.</p>}
+          </div>
           {panel}
         </div>
       )}
@@ -274,5 +283,35 @@ export function IdealInfra() {
         </div>
       )}
     </section>
+  );
+}
+
+function IdeaTabs({ ideas, index, onPick, shown }: { ideas: Idea[]; index: number; onPick: (i: number) => void; shown: Idea | undefined }) {
+  if (ideas.length === 0) return <p className="text-sm text-[var(--gray-4)]">אין עדיין הנחיה מנוסחת לשילוב הזה.</p>;
+  return (
+    <div className="space-y-2">
+      <p className="font-medium">הנחיות תכנון ועיצוב ({ideas.length})</p>
+      <div role="tablist" className="flex flex-wrap gap-1">
+        {ideas.map((_, i) => (
+          <button
+            key={i}
+            role="tab"
+            aria-selected={i === index}
+            className={`px-2 py-1 text-xs ${i === index ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "border border-[var(--gray-3)]"}`}
+            onClick={() => onPick(i)}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+      {shown && (
+        <div className="space-y-1 border-t border-[var(--gray-2)] pt-2">
+          <p><span className="insight">{shown.directive}</span></p>
+          <p className="text-xs text-[var(--gray-4)]">{shown.rationale}</p>
+          <p className="text-xs"><span className="insight">לאימות:</span> {shown.verify}</p>
+          {shown.kind === "text" && shown.note && <p className="text-xs text-[var(--gray-4)]">{shown.note}</p>}
+        </div>
+      )}
+    </div>
   );
 }
