@@ -35,6 +35,8 @@ try {
     await page.goto(`${BASE}/#/model1887`, { waitUntil: "networkidle" });
     await page.waitForTimeout(400);
     check(`מודל נאות ספיר תלת-ממדי נטען (${width}px)`, (await page.locator("canvas").count()) >= 1);
+    await page.goto(`${BASE}/#/ideal`, { waitUntil: "networkidle" });
+    check(`מצב אידיאלי נטען (${width}px)`, (await page.locator("text=מצב אידיאלי של התשתיות").count()) > 0);
     check(`אין שגיאות דפדפן (${width}px)`, errors.length === 0, errors.join(" | "));
     await page.close();
   }
