@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BackButton } from "../components/Shell";
 import { ATLAS } from "../data/atlas";
 import { CORRELATIONS } from "../data/graph";
+import { CHOK_LAWS } from "../data/external";
 
 export function Knowledge() {
   const [cardId, setCardId] = useState<string | null>(null);
@@ -95,6 +96,32 @@ export function Knowledge() {
           )}
         </div>
       </div>
-    </section>
+    
+      <div className="space-y-2">
+        <h2 className="font-medium">חוקי התנהגות מהמאגר ({CHOK_LAWS.length})</h2>
+        <p className="text-sm text-[var(--color-gray)]">
+          מיובאים מ-ChokTarbut-GH. כל חוק הוא טענה של המקור, ולא אומת על ידינו. דרגת הראיות היא כפי שנרשמה במקור.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-[var(--color-line)] text-right">
+                <th className="py-2">חוק</th><th>תחומים</th><th>דרגת ראיות (1 עד 5)</th><th>קשרים</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CHOK_LAWS.map((l) => (
+                <tr key={l.id} className="border-b border-[var(--color-line)]">
+                  <td className="py-2">{l.name}</td>
+                  <td>{l.domain.join(", ")}</td>
+                  <td>{l.evidenceStrength}</td>
+                  <td>{l.correlations.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>
   );
 }
