@@ -7,6 +7,7 @@ import { Model } from "./pages/Model";
 import { Knowledge } from "./pages/Knowledge";
 import { Analysis } from "./pages/Analysis";
 import { Sources } from "./pages/Sources";
+import { Decisions } from "./pages/Decisions";
 import { Placeholder } from "./pages/Placeholder";
 
 function currentRoute(): Route {
@@ -30,7 +31,7 @@ export function App() {
       {route === "knowledge" && <Knowledge />}
       {route === "analysis" && <Analysis />}
       {route === "sources" && <Sources />}
-      {route === "decisions" && <Placeholder title="החלטות" phase="שלב שטרם שובץ בתוכנית" />}
+      {route === "decisions" && <Decisions />}
     </Shell>
   );
 }
