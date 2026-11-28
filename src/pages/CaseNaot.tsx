@@ -16,6 +16,7 @@ export function CaseNaot() {
   return (
     <section className="space-y-6">
       <BackButton />
+      <a href="#/decide" className="inline-block border border-[var(--color-ink)] px-4 py-2 text-sm font-medium">למסך החלטה</a>
       <h1 className="text-2xl font-bold">{c.title}, תיק {c.tik}</h1>
       <p className="text-sm text-[var(--color-gray)]">
         תב"ע {c.plan}. מקור: {c.source}. נתונים מועתקים מהריפו PLANS-GH ({c.sourceRevision}), לא נבדקו מחדש מול המסמך המקורי.

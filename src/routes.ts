@@ -1,6 +1,6 @@
-export type Route = "home" | "projects" | "model" | "knowledge" | "analysis" | "sources" | "case" | "decisions";
+export type Route = "home" | "projects" | "model" | "knowledge" | "analysis" | "sources" | "case" | "decide" | "decisions";
 
-const ROUTES: Route[] = ["home", "projects", "model", "knowledge", "analysis", "sources", "case", "decisions"];
+const ROUTES: Route[] = ["home", "projects", "model", "knowledge", "analysis", "sources", "case", "decide", "decisions"];
 
 // ניתוב לפי hash: אין תלות בספריית ניתוב בשלב זה.
 export function parseRoute(hash: string): Route {

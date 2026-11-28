@@ -1,5 +1,6 @@
 import { BackButton } from "../components/Shell";
 import { demoAnalysis, demoSite, formatMetric } from "../data/demo";
+import { CONNECTED_SOURCES } from "../data/sources";
 
 export function Projects() {
   const soil = demoAnalysis.metrics.find((m) => m.id === "soil_volume");
@@ -7,6 +8,15 @@ export function Projects() {
     <section className="space-y-6">
       <BackButton />
       <h1 className="text-2xl font-bold">פרויקטים</h1>
+      <div className="space-y-2">
+        <h2 className="font-medium">תיקים וכלים</h2>
+        <ul className="grid gap-2 md:grid-cols-3 text-sm">
+          <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/case">נאות ספיר, תיק 1887</a></li>
+          <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/model">מעבדת שכבות (דמה)</a></li>
+          <li><a className="block border border-[var(--color-line)] p-3 hover:border-[var(--color-burgundy)]" href="#/sources">מקורות מחוברים ({CONNECTED_SOURCES.length})</a></li>
+        </ul>
+      </div>
+      <h2 className="font-medium">פרויקט דמה</h2>
       <div className="border border-[var(--color-line)] p-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-medium">{demoAnalysis.projectId}: פרויקט דמה</h2>
