@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { BackButton } from "../components/Shell";
 import { compare, draftOpinion, measure, requirements, type Scenario } from "../engine/analysis";
+import { pathShadowFraction, sunPosition } from "../engine/sun";
+import { SITE_OBJECTS } from "../data/synthetic-site";
 
 const SCENARIOS: { id: Scenario; label: string }[] = [
   { id: "IDEAL", label: "אידיאל" },
@@ -13,6 +15,10 @@ const RESULT_LABEL = { pass: "עבר", fail: "נכשל", unknown: "לא נבדק
 
 export function Analysis() {
   const [scenario, setScenario] = useState<Scenario>("PROPOSED");
+  const [hour, setHour] = useState(12);
+  const sun = sunPosition(80, hour, 31.8);
+  const road = SITE_OBJECTS.find((o) => o.id === "road-1")!;
+  const shadow = pathShadowFraction(road, sun, SITE_OBJECTS.filter((o) => o.layer !== "roads" && o.layer !== "water" && o.layer !== "runoff"), 20);
   const metrics = measure(scenario);
   const reqs = requirements(scenario);
   return (
@@ -56,6 +62,18 @@ export function Analysis() {
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="space-y-2 border border-[var(--color-line)] p-4 text-sm">
+        <h2 className="font-medium">צל על מסלול הדרך (חישוב גאומטרי)</h2>
+        <label className="block">
+          שעה סולרית: {hour.toFixed(1)}
+          <input type="range" min={6} max={18} step={0.5} value={hour} onChange={(e) => setHour(Number(e.target.value))} className="w-full" />
+        </label>
+        <p>
+          גובה שמש {sun.elevationDeg.toFixed(1)} מעלות. שבר הדרך בצל: <span className="font-bold">{(shadow * 100).toFixed(0)}%</span>.
+        </p>
+        <p className="text-[var(--color-gray)]">חישוב גאומטרי על מודל דמה, לא סימולציה מאומתת. הנחה: 21 במרץ, קו רוחב 31.8.</p>
       </div>
 
       <div className="overflow-x-auto">
