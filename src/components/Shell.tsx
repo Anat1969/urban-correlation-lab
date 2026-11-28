@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import type { Route } from "../routes";
 
 const NAV: { route: Route; label: string }[] = [
-  { route: "projects", label: "פרויקטים" },
-  { route: "knowledge", label: "ידע" },
-  { route: "analysis", label: "חלופות" },
+  { route: "ideal", label: "תשתיות" },
+  { route: "model1887", label: "מודל" },
+  { route: "case", label: "נאות ספיר" },
   { route: "decisions", label: "החלטות" },
 ];
 
