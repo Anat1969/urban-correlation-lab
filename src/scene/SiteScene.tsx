@@ -2,6 +2,13 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { LAYERS, SITE_OBJECTS, type LayerId } from "../data/synthetic-site";
 
+export type CameraPreset = "iso" | "top" | "east";
+const PRESET_POS: Record<CameraPreset, [number, number, number]> = {
+  iso: [38, 30, 42],
+  top: [0, 70, 0.01],
+  east: [70, 6, 0],
+};
+
 export type ViewState = {
   visible: Record<LayerId, boolean>;
   opacity: number;
@@ -12,16 +19,18 @@ export type ViewState = {
 
 type Props = {
   view: ViewState;
+  preset?: CameraPreset;
   onSelect: (id: string | null) => void;
   onError: (msg: string) => void;
 };
 
 const EXPLODE_STEP = 4; // הזזה תצוגתית בלבד, לא מיקום אמיתי
 
-export function SiteScene({ view, onSelect, onError }: Props) {
+export function SiteScene({ view, preset = "iso", onSelect, onError }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const engine = useRef<{
     renderer: THREE.WebGLRenderer;
+    camera: THREE.PerspectiveCamera;
     meshes: Map<string, { mesh: THREE.Mesh; base: THREE.Vector3; layer: LayerId }>;
   } | null>(null);
 
@@ -42,7 +51,7 @@ export function SiteScene({ view, onSelect, onError }: Props) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#ffffff");
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
-    camera.position.set(38, 30, 42);
+    camera.position.set(...PRESET_POS[preset]);
     camera.lookAt(0, 0, 0);
 
     scene.add(new THREE.HemisphereLight("#ffffff", "#555555", 1.6));
@@ -92,7 +101,7 @@ export function SiteScene({ view, onSelect, onError }: Props) {
     };
     loop();
 
-    engine.current = { renderer, meshes };
+    engine.current = { renderer, camera, meshes };
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
@@ -102,6 +111,14 @@ export function SiteScene({ view, onSelect, onError }: Props) {
       engine.current = null;
     };
   }, [onSelect, onError]);
+
+  // מיקום מצלמה לפי תבנית; חוזר לתבנית בכל שינוי
+  useEffect(() => {
+    const eng = engine.current;
+    if (!eng) return;
+    eng.camera.position.set(...PRESET_POS[preset]);
+    eng.camera.lookAt(0, 0, 0);
+  }, [preset]);
 
   // עדכון תצוגה: שכבות, שקיפות, חתך, הזזה, בחירה
   useEffect(() => {

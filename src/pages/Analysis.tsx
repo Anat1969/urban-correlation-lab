@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BackButton } from "../components/Shell";
-import { draftOpinion, measure, requirements, type Scenario } from "../engine/analysis";
+import { compare, draftOpinion, measure, requirements, type Scenario } from "../engine/analysis";
 
 const SCENARIOS: { id: Scenario; label: string }[] = [
   { id: "IDEAL", label: "אידיאל" },
@@ -56,6 +56,34 @@ export function Analysis() {
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <h2 className="mb-2 font-medium">מוצע מול חלופה ב' (ללא סיכום מדדים)</h2>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[var(--color-line)] text-right">
+              <th className="py-2">מדד</th><th>מוצע</th><th>חלופה ב'</th><th>הפרש</th><th>הערה</th>
+            </tr>
+          </thead>
+          <tbody>
+            {compare("PROPOSED", "OPTIMIZED").map((r) => (
+              <tr key={r.id} className="border-b border-[var(--color-line)]">
+                <td className="py-2">{r.label}</td>
+                <td>{r.a ?? "אין מדידה"}</td>
+                <td>{r.b ?? "אין מדידה"}</td>
+                <td>{r.delta ?? "לא ניתן"}</td>
+                <td>{r.note}</td>
+              </tr>
+            ))}
+            <tr className="border-b border-[var(--color-line)]">
+              <td className="py-2">צל על מסלול הליכה</td><td colSpan={2}>לא נמדד</td><td>לא ניתן</td><td>צל דורש חישוב לפי שעה ותאריך, שלא בוצע</td>
+            </tr>
+            <tr className="border-b border-[var(--color-line)]">
+              <td className="py-2">נגישות לתחזוקה</td><td colSpan={2}>לא נבדק</td><td>לא ניתן</td><td>לא נבדק בשלב זה</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <div className="border border-[var(--color-line)] p-4 text-sm">

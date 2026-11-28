@@ -9,6 +9,8 @@ export function Knowledge() {
   const card = ATLAS.find((c) => c.id === cardId);
   const link = CORRELATIONS.find((c) => c.id === linkId);
   const name = (id: string) => ATLAS.find((c) => c.id === id)?.domain ?? id;
+  const sourceOf = (id: string) => ATLAS.find((c) => c.id === id)?.source ?? "חסר";
+  const verifiedOf = (id: string) => ATLAS.find((c) => c.id === id)?.verification ?? "לא אומת";
 
   return (
     <section className="space-y-6">
@@ -80,6 +82,14 @@ export function Knowledge() {
               <p><span className="font-medium">סיכון:</span> {link.risk}</p>
               <p><span className="font-medium">חתך להמחשה:</span> {link.sectionRef}</p>
               <p><span className="font-medium">רעיון:</span> {link.idea}</p>
+              <div className="border-t border-[var(--color-line)] pt-2">
+                <p><span className="font-medium">מקור ואימות:</span></p>
+                <ul className="list-disc pr-5">
+                  <li>{name(link.from)}: {sourceOf(link.from)}, {verifiedOf(link.from)}</li>
+                  <li>{name(link.to)}: {sourceOf(link.to)}, {verifiedOf(link.to)}</li>
+                </ul>
+                <p className="mt-2"><span className="font-medium">תחולה:</span> {verifiedOf(link.from) === "אומת" && verifiedOf(link.to) === "אומת" ? "ניתן לבדיקה לפי התנאים" : "לא ניתן לקבוע חוקיות: הכללים לא אומתו"}</p>
+              </div>
               <p className="text-[var(--color-gray)]">סיווג: {link.classification}. זו השערה לבדיקה, לא תוצאה.</p>
             </div>
           )}

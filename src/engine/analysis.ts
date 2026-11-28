@@ -97,3 +97,23 @@ export function draftOpinion(scenario: Scenario): string {
   }
   return `טיוטה, לא אושרה: בתרחיש ${scenario} נמצאו ${conflicts} חפיפות גאומטריות בין עץ למרתף. זו בדיקת דמה, לא חוות דעת מקצועית. לא נבדקו נזק, שורשים, נגישות ותחזוקה.`;
 }
+
+// השוואה בין שני תרחישים. לא מסכמת מדדים: כל שורה נשארת נפרדת.
+export type Comparison = { id: string; label: string; a: number | null; b: number | null; delta: number | null; note: string };
+
+export function compare(a: Scenario, b: Scenario): Comparison[] {
+  const ma = measure(a);
+  const mb = measure(b);
+  return ma.map((x) => {
+    const y = mb.find((m) => m.id === x.id)!;
+    const delta = x.value === null || y.value === null ? null : y.value - x.value;
+    return {
+      id: x.id,
+      label: x.label,
+      a: x.value,
+      b: y.value,
+      delta,
+      note: delta === null ? "השוואה לא אפשרית: חסר מדידה באחד התרחישים" : delta === 0 ? "ללא שינוי" : delta < 0 ? "ירידה" : "עלייה",
+    };
+  });
+}

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { BackButton } from "../components/Shell";
-import { SiteScene, type ViewState } from "../scene/SiteScene";
+import { SiteScene, type CameraPreset, type ViewState } from "../scene/SiteScene";
 import { LAYERS, SITE_OBJECTS, type LayerId } from "../data/synthetic-site";
 
 const ALL_ON = Object.fromEntries(LAYERS.map((l) => [l.id, true])) as Record<LayerId, boolean>;
@@ -12,6 +12,7 @@ export function Model() {
   const [exploded, setExploded] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [compare, setCompare] = useState(false);
 
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
   const onError = useCallback((msg: string) => setError(msg), []);
@@ -31,8 +32,17 @@ export function Model() {
         <span className="text-sm text-[var(--color-gray)]">מודל סינתטי לתצוגה בלבד. אין בו חישוב או סימולציה.</span>
       </div>
 
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
+        השוואת מצלמות: מבט איזומטרי לצד מבט על. אותו מצב שכבות, חתך ובחירה
+      </label>
       {error ? (
         <p role="alert" className="border border-[var(--color-burgundy)] p-4 text-sm">{error}</p>
+      ) : compare ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <SiteScene view={view} preset={"iso" as CameraPreset} onSelect={onSelect} onError={onError} />
+          <SiteScene view={view} preset={"top" as CameraPreset} onSelect={onSelect} onError={onError} />
+        </div>
       ) : (
         <SiteScene view={view} onSelect={onSelect} onError={onError} />
       )}
