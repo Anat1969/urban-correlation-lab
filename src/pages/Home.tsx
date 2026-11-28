@@ -12,11 +12,11 @@ export function Home() {
         </a>
         <a href="#/knowledge" className="border border-[var(--color-line)] p-4 hover:border-[var(--color-burgundy)]">
           <h2 className="font-medium">ידע</h2>
-          <p className="text-sm text-[var(--color-gray)]">טרם התחיל. שלב 03</p>
+          <p className="text-sm text-[var(--color-gray)]">אטלס זרע ושני קשרים</p>
         </a>
         <a href="#/decisions" className="border border-[var(--color-line)] p-4 hover:border-[var(--color-burgundy)]">
           <h2 className="font-medium">החלטות</h2>
-          <p className="text-sm text-[var(--color-gray)]">טרם התחיל. שלב 04</p>
+          <p className="text-sm text-[var(--color-gray)]">חלופות ומדידה בדמה</p>
         </a>
       </div>
     </section>

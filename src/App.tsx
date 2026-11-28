@@ -4,6 +4,8 @@ import { parseRoute, type Route } from "./routes";
 import { Home } from "./pages/Home";
 import { Projects } from "./pages/Projects";
 import { Model } from "./pages/Model";
+import { Knowledge } from "./pages/Knowledge";
+import { Analysis } from "./pages/Analysis";
 import { Placeholder } from "./pages/Placeholder";
 
 function currentRoute(): Route {
@@ -24,8 +26,9 @@ export function App() {
       {route === "home" && <Home />}
       {route === "projects" && <Projects />}
       {route === "model" && <Model />}
-      {route === "knowledge" && <Placeholder title="ידע" phase="שלב 03" />}
-      {route === "decisions" && <Placeholder title="החלטות" phase="שלב 04" />}
+      {route === "knowledge" && <Knowledge />}
+      {route === "analysis" && <Analysis />}
+      {route === "decisions" && <Placeholder title="החלטות" phase="שלב שטרם שובץ בתוכנית" />}
     </Shell>
   );
 }
