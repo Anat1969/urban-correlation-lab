@@ -17,7 +17,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         <a href="#/" className="text-lg font-bold text-[var(--color-burgundy)]">
           תשתיות בקורלציה
         </a>
-        <nav aria-label="ניווט ראשי" className="flex gap-2">
+        <nav aria-label="ניווט ראשי" className="flex flex-wrap gap-2">
           {NAV.map((item) => (
             <a
               key={item.route}
