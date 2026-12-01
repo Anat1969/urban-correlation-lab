@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { Route } from "../routes";
 import { AppIcon } from "./LayerIcon";
 
+const CHAT = "https://claude.ai/code/session_018qeN1A7ZAVPpQTu2izueUd";
+
 // הדוגמאות (נאות ספיר, מודל 1887, החלטות) יצאו מהניווט: המיקוד הוא המודל האופטימלי.
 const NAV: { route: Route; label: string }[] = [
   { route: "optimal", label: "המודל האופטימלי" },
@@ -32,6 +34,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             </a>
           ))}
         </nav>
+        {/* כפתור הלוגו A&I: החיבור לאפליקציית האפליקציות (תקן ai-menu של AppOfApp-GH) */}
+        <ai-menu brand="ashdod" chat={CHAT}></ai-menu>
       </header>
       <main className={`mx-auto px-4 py-4 md:px-8 ${route === "optimal" || route === "ideal" ? "max-w-[1600px]" : "max-w-6xl"}`}>{children}</main>
     </div>
