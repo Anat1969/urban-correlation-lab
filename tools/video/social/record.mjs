@@ -2,7 +2,7 @@ import { createRequire } from "node:module"; const require = createRequire(impor
 import fs from "node:fs";
 const DIR = "/tmp/claude-0/social";
 const BASE = process.env.BASE || "http://localhost:4173";
-const man = JSON.parse(fs.readFileSync(`${DIR}/manifest.json`, "utf8"));
+const man = JSON.parse(fs.readFileSync("/tmp/claude-0/v2/manifest_social.json", "utf8"));
 const W = 720, H = 1280;
 const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, recordVideo: { dir: `${DIR}/raw`, size: { width: 720, height: 1280 } } });
@@ -11,7 +11,7 @@ const t0 = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const timeline = [];
 const css = `
-  #vo-sub{position:fixed;bottom:110px;left:24px;right:24px;background:rgba(17,17,17,.84);color:#fff;font:600 34px/1.45 Rubik,sans-serif;padding:18px 24px;direction:rtl;text-align:center;z-index:99999;transition:opacity .3s}
+  #vo-sub{position:fixed;bottom:110px;left:24px;right:24px;background:rgba(17,17,17,.86);color:#fff;font:500 30px/1.5 Rubik,sans-serif;padding:18px 24px;direction:rtl;text-align:center;z-index:99999;transition:opacity .3s}
   #vo-card{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl;font-family:Rubik,sans-serif;text-align:center;padding:30px;transition:opacity .7s}
   #vo-card.dark{background:radial-gradient(circle at 50% 70%,#3a0f19 0%,#16070b 70%);color:#fff}
   #vo-card.light{background:#fbf8f2;color:#111}
@@ -22,14 +22,15 @@ const css = `
   #vo-card .layers{display:flex;gap:6px;margin-top:30px}
   #vo-card .layers span{width:26px;height:76px;animation:up 1.6s ease-in-out infinite alternate}
   @keyframes up{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
-  main > section > header:first-child,[aria-label="הסבר המסך"],[role="toolbar"],[role="toolbar"]+*,main p.text-xs{display:none!important}
+  main > section > header:first-child,[aria-label="הסבר המסך"],[role="toolbar"],main p.text-xs{display:none!important}
   .h-\\[52vh\\]{height:calc(100vh - 80px)!important}`;
 const setup = () => p.evaluate((css) => {
   if (document.getElementById("vo-sub")) return;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   const s = document.createElement("div"); s.id = "vo-sub"; s.style.opacity = "0"; document.body.appendChild(s);
 }, css);
-const sub = (t) => p.evaluate((t) => { const e = document.getElementById("vo-sub"); e.textContent = t; e.style.opacity = t ? "1" : "0"; }, t);
+// כל משפט בשורה משלו, עד הנקודה
+const sub = (t) => p.evaluate((t) => { const e = document.getElementById("vo-sub"); e.innerHTML = t.split(/(?<=\.)\s+/).map((x) => `<div>${x}</div>`).join(""); e.style.opacity = t ? "1" : "0"; }, t);
 const card = (cls, html) => p.evaluate(([cls, html]) => {
   let c = document.getElementById("vo-card");
   if (!html) { if (c) { c.style.opacity = "0"; setTimeout(() => c.remove(), 800); } return; }
@@ -47,15 +48,14 @@ const press = (text, starts = false) => p.evaluate(([text, starts]) => {
 const rotate = async (n, deg) => { for (let i = 0; i < n; i++) { await press(deg > 0 ? "סיבוב שמאלה" : "סיבוב ימינה"); await sleep(250); } };
 
 const actions = {
-  s1: async () => { await card("dark", `<div class="big">מתחת לכל רחוב,<br>יש עיר שלא רואים.</div>`); },
-  s2: async () => { await card("dark", null); await press("הפעלה"); },
-  s3: async () => { await press("כבאות"); },
-  s4: async () => { await press("נקה בחירה"); await rotate(1, -30); },
-  s5: async () => { await press("נוף"); },
-  s6: async () => { await press("כבאות"); await sleep(200); await press("רחבת הכיבוי תישאר", true); },
-  s7: async () => { await press("נקה בחירה"); await press("ביוב"); await rotate(1, 30); },
-  s8: async () => { await press("נקה בחירה"); await press("מידע על המודל"); await rotate(1, -30); },
-  s9: async () => { await card("light", `<h1>תשתיות בקורלציה</h1><p>רחוב אחד,<br>שכל המערכות בו עובדות יחד.</p><span class="url">urban-correlation-lab.vercel.app</span>`); },
+  s1: async (t) => { await card("dark", `<div class="big">${t}</div>`); },
+  s2: async () => { await card("dark", null); await press("הפעלה"); await press("מים"); },
+  s3: async () => { await press("נקה בחירה"); await rotate(1, -30); },
+  s4: async () => { await press("כבאות"); await sleep(200); await press("רחבת הכיבוי תישאר", true); },
+  s5: async () => { await press("נקה בחירה"); await press("ביוב"); await rotate(1, 30); },
+  s6: async () => { await press("נקה בחירה"); await press("מידע על המודל"); await rotate(1, -30); },
+  s7: async () => { await rotate(1, -30); },
+  s8: async (t) => { await card("light", `<h1>תשתיות בקורלציה</h1><p>רחוב אחד.<br>16 מערכות.<br>תכנון אחד.</p><span class="url">urban-correlation-lab.vercel.app</span>`); },
 };
 
 await p.goto(`${BASE}/#/optimal`, { waitUntil: "load" });
@@ -67,8 +67,8 @@ for (const c of man) {
   const start = Date.now();
   timeline.push({ file: c.file, at: start - t0 });
   const a = actions[c.scene];
-  if (a) await a();
-  await sub(c.scene === "s1" || c.scene === "s9" ? "" : c.text);
+  if (a) await a(c.text);
+  await sub(c.scene === "s1" || c.scene === "s8" ? "" : c.text);
   await sleep(Math.max(0, c.dur * 1000 + 700 - (Date.now() - start)));
 }
 await sleep(2200);

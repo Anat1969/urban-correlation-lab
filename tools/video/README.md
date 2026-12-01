@@ -14,3 +14,9 @@
 
 ## לקח מההקלטה
 Playwright לא מגדיל את התמונה לגודל הסרטון: הוא מניח אותה בפינה ומשאיר אפור. לכן מקליטים בגודל שווה לחלון (`recordVideo.size` = `viewport`), ומגדילים אחר כך ב-ffmpeg (`scale=...:flags=lanczos`).
+
+## גרסה 2 (01.12.2026): קול Aoede של Gemini, קצב 1.2
+1. `v2/social.json`, `v2/course.json`: התסריטים. לכל משפט `say` (מה שהקריינית אומרת) ו-`sub` (הכתובית, עם המספרים כספרות).
+2. `v2/gen.py`: מייצר קול לכל משפט דרך `tts.py` של הסקיל `anat-demo-video` (Gemini, קול Aoede), ומאיץ ל-1.2 בלי לשנות גובה (`atempo`). צריך `TTS_TOKEN` בסביבה. האסימון לא נשמר בריפו.
+3. מוזיקה: `music.py` מ-`anat-design-language/templates`, מצב `sunrise`, ומונמכת מתחת לקול (`sidechaincompress`).
+4. מגבלה: מכסת Gemini TTS החינמית נגמרת אחרי כעשר קריאות ביום.
