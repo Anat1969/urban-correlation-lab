@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { GLOSSARY, type Term } from "../data/glossary";
 
-// סימן שאלה: לחיצה, ריחוף או מקלדת פותחים הסבר קצר. Escape או לחיצה בחוץ סוגרים.
+// סימן שאלה: לחיצה, ריחוף או מקלדת פותחים הסבר קצר. יציאה מהסימן, Escape או לחיצה בחוץ סוגרים.
 export function Help({ term, children, label }: { term?: Term; children?: ReactNode; label?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -30,8 +30,9 @@ export function Help({ term, children, label }: { term?: Term; children?: ReactN
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         onClick={(e) => {
+          // לחיצה תמיד פותחת: בנגיעה, הריחוף והלחיצה מגיעים יחד, והחלפה הייתה סוגרת מיד
           e.stopPropagation();
-          setOpen((o) => !o);
+          setOpen(true);
         }}
         className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--gray-2)] text-[11px] font-bold text-[var(--gray-5)] hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)]"
       >
