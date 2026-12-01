@@ -22,18 +22,18 @@ export function Cover() {
 
   return (
     <div className="min-h-screen bg-[#fbf8f2] text-[var(--color-ink)]" dir="rtl">
-      <div className="mx-auto grid max-w-[1400px] gap-8 px-5 py-6 md:px-10 lg:min-h-screen lg:grid-cols-[1.618fr_1fr] lg:items-center lg:gap-12">
-        <div className="space-y-6">
+      <div className="mx-auto grid max-w-[1400px] gap-8 px-5 py-6 md:px-10 lg:min-h-screen lg:grid-cols-[1.618fr_1fr] lg:items-center lg:gap-10">
+        <div className="space-y-4">
           <div className="flex items-center gap-3">
             <AppIcon size={44} />
             <span className="text-sm font-medium tracking-wide text-[var(--color-burgundy)]">מערכת יועצת לתכנון רב-תשתיתי</span>
           </div>
 
-          <h1 className="text-5xl font-bold leading-tight text-[var(--color-burgundy)] md:text-6xl">תשתיות בקורלציה</h1>
+          <h1 className="text-4xl font-bold leading-tight text-[var(--color-burgundy)] md:text-5xl">תשתיות בקורלציה</h1>
 
           <CoverArt />
 
-          <p className="border-r-4 border-[var(--color-burgundy)] pr-4 text-xl leading-relaxed text-[var(--gray-5)] md:text-2xl" aria-label="הייקו">
+          <p className="border-r-4 border-[var(--color-burgundy)] pr-4 text-lg leading-relaxed text-[var(--gray-5)] md:text-xl" aria-label="הייקו">
             שורש מחפש מים,
             <br />
             הצינור עובר לידו בשקט,
@@ -41,38 +41,38 @@ export function Cover() {
             רחוב אחד נושם.
           </p>
 
-          <dl className="grid gap-4 md:grid-cols-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="#/optimal" className="bg-[var(--color-burgundy)] px-8 py-3 text-lg font-bold text-white shadow-lg transition hover:shadow-xl">
+              כניסה לאפליקציה
+            </a>
+            <button type="button" onClick={share} className="bg-white px-5 py-3 text-base font-medium shadow-md hover:shadow-lg">
+              {shared ? "הקישור הועתק" : "שיתוף"}
+            </button>
+            <a href="/media/course.mp4" target="_blank" rel="noreferrer" className="px-3 py-3 text-base underline underline-offset-4">
+              הסרטון המלא לקורס, 4 דקות
+            </a>
+          </div>
+          <dl className="grid gap-3 md:grid-cols-3">
             <Card term="חזון" text="עיר שבה כל תשתית עונה לעצמה, ובאותו רגע גם לשכנות שלה." />
             <Card term="מטרה" text="רחוב שבו הדרישות של כל המערכות מתקיימות יחד, בכמה שפחות סתירות." />
             <Card term="הכלי" text="מודל אופטימלי של 16 תשתיות ו-31 הנחיות. המחשב בודק כל הנחיה על הגיאומטריה." />
           </dl>
 
           <div className="grid gap-3 md:grid-cols-2">
-            <div className="space-y-1 bg-[#fbe3e1] p-4">
+            <div className="space-y-1 bg-[#fbe3e1] p-3 text-sm">
               <p className="text-sm font-bold text-[#a3180f]">הבעיה</p>
               <p className="leading-relaxed">כל מערכת מתוכננת לבד, וההתנגשות מתגלה רק בשטח: עץ מעל קו מים, עמוד בתוך רחבת כיבוי, ביוב מתחת לנתיב.</p>
             </div>
-            <div className="space-y-1 bg-[#e3f1e4] p-4">
+            <div className="space-y-1 bg-[#e3f1e4] p-3 text-sm">
               <p className="text-sm font-bold text-[#1f5a2a]">הפתרון</p>
               <p className="leading-relaxed">מתכננים את השכבות יחד. כל הנחיה נבדקת מול השכבות האחרות, לפני שיוצקים בטון.</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="#/optimal" className="bg-[var(--color-burgundy)] px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:shadow-xl">
-              כניסה לאפליקציה
-            </a>
-            <button type="button" onClick={share} className="bg-white px-5 py-4 text-base font-medium shadow-md hover:shadow-lg">
-              {shared ? "הקישור הועתק" : "שיתוף"}
-            </button>
-            <a href="/media/course.mp4" target="_blank" rel="noreferrer" className="px-3 py-4 text-base underline underline-offset-4">
-              הסרטון המלא לקורס, 4 דקות
-            </a>
-          </div>
           <p className="text-xs text-[var(--gray-4)]">אידיאל תיאורטי, לא אתר אמיתי. המרחקים הם הנחה לכיול מול יועצים, ולא תקן.</p>
         </div>
 
-        <figure className="mx-auto w-full max-w-[380px] space-y-2">
+        <figure className="mx-auto w-full max-w-[380px] space-y-2 lg:max-w-[calc((100vh-90px)*9/16)]">
           <video
             className="aspect-[9/16] w-full bg-black shadow-2xl"
             src="/media/short.mp4"
@@ -91,7 +91,7 @@ export function Cover() {
 
 function Card({ term, text }: { term: string; text: string }) {
   return (
-    <div className="space-y-1 bg-white p-4 shadow-[0_1px_8px_rgba(0,0,0,0.08)]">
+    <div className="space-y-1 bg-white p-3 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.08)]">
       <dt className="text-sm font-bold text-[var(--color-burgundy)]">{term}</dt>
       <dd className="leading-relaxed">{text}</dd>
     </div>
@@ -107,7 +107,7 @@ function CoverArt() {
     { id: "sewer", y: 226, w: 8, dur: 4 },
   ];
   return (
-    <svg viewBox="0 0 700 250" className="w-full" role="img" aria-label="חתך רחוב: בניין, עץ ועמוד תאורה מעל הקרקע, וצנרת זורמת מתחתיה">
+    <svg viewBox="0 0 700 250" className="max-h-[30vh] w-full" role="img" aria-label="חתך רחוב: בניין, עץ ועמוד תאורה מעל הקרקע, וצנרת זורמת מתחתיה">
       <style>{`
         .flow { stroke-dasharray: 14 10; animation: flow linear infinite; }
         @keyframes flow { to { stroke-dashoffset: -48; } }
