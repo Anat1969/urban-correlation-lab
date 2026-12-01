@@ -380,7 +380,7 @@ function Panel({
         </p>
       )}
       <div className="h-[220px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
-        <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} />
+        <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
       </div>
       <Caption>הכפתור פותח את המודל המלא, עם המדידה של כל הנחיה:</Caption>
       <a href={`#/?layers=${ctx.join(",")}`} className="block bg-[var(--color-burgundy)] px-4 py-2 text-center text-sm font-medium text-white shadow-sm">
