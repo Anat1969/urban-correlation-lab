@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DOMAINS, domainName } from "../data/infra";
 import { CATEGORY_LABEL, DOMAIN_CATEGORY, type Category } from "../data/infra-visual";
 import { IDEAS } from "../data/ideas";
 import { NON_SPATIAL, OPTIMAL_OBJECTS, ROLE } from "../data/optimal-model";
 import { checkOptimal, type RuleCheck } from "../engine/optimal-check";
-import { LAYER_COLOR, OptimalScene, type SceneControls } from "../scene/OptimalScene";
+import { LAYER_COLOR, OptimalScene, type Palette, type SceneControls } from "../scene/OptimalScene";
 import { SectionView } from "../scene/SectionView";
 import { LayerIcon } from "../components/LayerIcon";
 import { Help } from "../components/Help";
@@ -21,6 +21,11 @@ const VIEWS: { id: View; label: string; hint: string; term: Term }[] = [
 ];
 
 const CATS = Object.keys(CATEGORY_LABEL) as Category[];
+const VIEW_ICON: Record<View, string> = {
+  iso: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
+  top: "M4 4h16v16H4zM4 12h16M12 4v16",
+  section: "M3 10h18M3 14h4M10 14h4M17 14h4M6 18h.01M12 19h.01M18 18h.01",
+};
 
 function layersFromHash(): string[] {
   const q = window.location.hash.split("?")[1];
@@ -43,6 +48,7 @@ export function Optimal() {
   const [playing, setPlaying] = useState(false);
   const [xray, setXray] = useState(false);
   const [labels, setLabels] = useState(true);
+  const [palette, setPalette] = useState<Palette>("systems");
   const [showInfo, setShowInfo] = useState(() => window.innerWidth >= 768);
   const [fs, setFs] = useState(false);
   const ctl = useRef<SceneControls | null>(null);
@@ -116,7 +122,7 @@ export function Optimal() {
 
       <div className="grid gap-4 lg:grid-cols-[1.618fr_1fr]">
         <div ref={stageRef} className={`space-y-2 ${fs ? "flex h-screen flex-col bg-white p-3" : ""}`}>
-          <div className={`relative bg-white shadow-[0_1px_8px_rgba(0,0,0,0.12)] ${fs ? "min-h-0 flex-1" : "h-[52vh] min-h-[340px] lg:h-[calc(100vh-250px)]"}`}>
+          <div className={`relative bg-white shadow-[0_1px_8px_rgba(0,0,0,0.12)] ${fs ? "min-h-0 flex-1" : "h-[52vh] min-h-[340px] lg:h-[calc(100vh-235px)]"}`}>
             {view === "section" ? (
               <SectionView activeLayers={activeLayers} activeObjects={activeObjects} onPick={pickObject} />
             ) : (
@@ -129,6 +135,7 @@ export function Optimal() {
                 playing={playing}
                 xray={xray}
                 labels={labels}
+                palette={palette}
                 controlRef={ctl}
               />
             )}
@@ -155,75 +162,56 @@ export function Optimal() {
                 מידע על המודל
               </button>
             )}
-          </div>
-
-          <div className="space-y-1">
-            <Caption>{view === "section" ? "בחתך: לחיצה על רכיב בוחרת אותו. סיבוב וזום פועלים בתלת-ממד." : "הפעלה מראה את התשתיות בפעולה. גררו במודל לסיבוב, או השתמשו בכפתורים."}</Caption>
-            <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="פקדי המודל">
-              <button
-                type="button"
-                onClick={() => setPlaying((p) => !p)}
-                disabled={view === "section"}
-                aria-pressed={playing}
-                className="flex items-center gap-2 bg-[var(--color-burgundy)] px-4 py-2.5 text-sm font-bold text-white shadow-md disabled:opacity-40"
-              >
-                <Glyph d={playing ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M8 5l11 7-11 7z"} fill />
-                {playing ? "עצירה" : "הפעלה"}
-              </button>
-              <span className="mx-1 h-8 w-px bg-[var(--gray-2)]" aria-hidden="true" />
+            <div
+              role="toolbar"
+              aria-label="פקדי המודל"
+              className="absolute bottom-3 left-1/2 z-10 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-0.5 bg-white/70 px-2 py-1 shadow-sm backdrop-blur-sm"
+            >
+              <Icon label={playing ? "עצירה" : "הפעלה"} hint="תשתיות בפעולה: זרימה, זרם, רוח ותנועה" accent off={view === "section"} onClick={() => setPlaying((p) => !p)} d={playing ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M8 5l11 7-11 7z"} fill />
+              <Sep />
               {VIEWS.map((v) => (
-                <span key={v.id} className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    title={v.hint}
-                    aria-pressed={view === v.id}
-                    onClick={() => setView(v.id)}
-                    className={`px-3 py-2.5 text-sm font-medium shadow-sm transition ${view === v.id ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
-                  >
-                    {v.label}
-                  </button>
-                  <Help term={v.term} />
-                </span>
+                <Icon key={v.id} label={v.label} hint={v.hint} pressed={view === v.id} onClick={() => setView(v.id)} d={VIEW_ICON[v.id]} />
               ))}
-              <span className="mx-1 h-8 w-px bg-[var(--gray-2)]" aria-hidden="true" />
-              <Tool label="סיבוב ימינה" off={view === "section"} onClick={() => ctl.current?.rotate(-30)} d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
-              <Tool label="סיבוב שמאלה" off={view === "section"} onClick={() => ctl.current?.rotate(30)} d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" />
-              <Tool label="קירוב" off={view === "section"} onClick={() => ctl.current?.zoom(0.75)} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6" />
-              <Tool label="הרחקה" off={view === "section"} onClick={() => ctl.current?.zoom(1.33)} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6" />
-              <Tool label="איפוס תצוגה" off={view === "section"} onClick={() => ctl.current?.reset()} d="M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
-              <Tool label={fs ? "יציאה ממסך מלא" : "מסך מלא"} onClick={toggleFs} d={fs ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
-              <span className="mx-1 h-8 w-px bg-[var(--gray-2)]" aria-hidden="true" />
-              <Toggle label="מתחת לקרקע" on={xrayOn} off={view === "section"} onClick={() => setXray((x) => !x)} />
-              <Toggle label="תוויות" on={labels} off={view === "section"} onClick={() => setLabels((x) => !x)} />
+              <Sep />
+              <Icon label="סיבוב ימינה" off={view === "section"} onClick={() => ctl.current?.rotate(-30)} d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
+              <Icon label="סיבוב שמאלה" off={view === "section"} onClick={() => ctl.current?.rotate(30)} d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" />
+              <Icon label="קירוב" off={view === "section"} onClick={() => ctl.current?.zoom(0.75)} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6" />
+              <Icon label="הרחקה" off={view === "section"} onClick={() => ctl.current?.zoom(1.33)} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6" />
+              <Icon label="איפוס תצוגה" off={view === "section"} onClick={() => ctl.current?.reset()} d="M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+              <Sep />
+              <Icon label="מתחת לקרקע" hint="קרקע שקופה: הצנרת בעומקים שלה" pressed={xrayOn} off={view === "section"} onClick={() => setXray((x) => !x)} d="M3 9h18M5 13h14M7 17h10M12 3v4" />
+              <Icon label="תוויות" hint="שמות ומידות על הרכיבים" pressed={labels} off={view === "section"} onClick={() => setLabels((x) => !x)} d="M4 6h10l4 4-4 4H4zM7 10h4" />
+              <Icon label={palette === "systems" ? "צבע לפי תשתית" : "תצוגה מציאותית"} hint={palette === "systems" ? "לחיצה עוברת לחומרים מציאותיים" : "לחיצה חוזרת לצבע לפי תשתית"} pressed={palette === "systems"} off={view === "section"} onClick={() => setPalette((x) => (x === "systems" ? "real" : "systems"))} d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1 3-2 3-4a8 8 0 0 0-9-8zM7.5 11.5h.01M10 7.5h.01M15 8h.01" />
+              <Icon label={fs ? "יציאה ממסך מלא" : "מסך מלא"} onClick={toggleFs} d={fs ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
             </div>
           </div>
+
         </div>
 
-        <aside className="space-y-4 lg:h-[calc(100vh-190px)] lg:overflow-y-auto" aria-live="polite">
+        <aside className="space-y-4 lg:h-[calc(100vh-235px)] lg:overflow-y-auto" aria-live="polite">
           <div className="space-y-2" role="group" aria-label="תשתיות">
             <Caption>
               לחיצה על שכבה מדגישה אותה במודל ופותחת את ההנחיות שלה. לחיצה נוספת מבטלת. <Help term="layer" />
             </Caption>
-            {CATS.map((cat) => (
-              <div key={cat} className="flex flex-wrap items-center gap-1">
-                <span className="w-24 shrink-0 text-xs text-[var(--gray-4)]">{CATEGORY_LABEL[cat]}</span>
-                {DOMAINS.filter((d) => DOMAIN_CATEGORY[d.id] === cat).map((d) => {
-                  const on = activeLayers.has(d.id);
-                  return (
-                    <button
-                      key={d.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => pickLayer(d.id)}
-                      className={`flex items-center gap-1.5 px-2 py-1 text-sm shadow-sm transition ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
-                    >
-                      <LayerIcon id={d.id} size={16} onDark={on} />
-                      {d.name}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+            <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+              {CATS.flatMap((cat) => DOMAINS.filter((d) => DOMAIN_CATEGORY[d.id] === cat)).map((d) => {
+                const on = activeLayers.has(d.id);
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    aria-pressed={on}
+                    title={CATEGORY_LABEL[DOMAIN_CATEGORY[d.id]]}
+                    onClick={() => pickLayer(d.id)}
+                    className={`flex items-center gap-2 border-r-[3px] px-2 py-1.5 text-right text-sm transition ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-white hover:bg-[var(--gray-1)]"}`}
+                    style={{ borderColor: LAYER_COLOR[d.id] }}
+                  >
+                    <LayerIcon id={d.id} size={16} onDark={on} />
+                    <span className="truncate">{d.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {!layer ? (
@@ -364,34 +352,29 @@ function Status({ c }: { c: RuleCheck }) {
   );
 }
 
-function Glyph({ d, fill = false }: { d: string; fill?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  );
+function Sep() {
+  return <span className="mx-1 h-6 w-px bg-[var(--gray-3)]" aria-hidden="true" />;
 }
 
-function Tool({ label, d, onClick, off = false }: { label: string; d: string; onClick: () => void; off?: boolean }) {
-  return (
-    <button type="button" title={label} aria-label={label} disabled={off} onClick={onClick} className="flex items-center gap-1.5 bg-[var(--gray-1)] px-3 py-2.5 text-sm shadow-sm hover:bg-[var(--gray-2)] disabled:opacity-40">
-      <Glyph d={d} />
-      <span className="hidden xl:inline">{label}</span>
-    </button>
-  );
-}
-
-function Toggle({ label, on, onClick, off = false }: { label: string; on: boolean; onClick: () => void; off?: boolean }): ReactNode {
+// כפתור אייקון בלי רקע: הצורה נקראת מהקו, ההסבר מופיע בריחוף
+function Icon({ label, hint, d, onClick, off = false, pressed, accent = false, fill = false }: { label: string; hint?: string; d: string; onClick: () => void; off?: boolean; pressed?: boolean; accent?: boolean; fill?: boolean }) {
   return (
     <button
       type="button"
-      aria-pressed={on}
+      aria-label={label}
+      aria-pressed={pressed}
       disabled={off}
       onClick={onClick}
-      className={`flex items-center gap-1.5 px-3 py-2.5 text-sm shadow-sm disabled:opacity-40 ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+      className={`group relative flex h-8 w-8 items-center sm:h-9 sm:w-9 justify-center transition disabled:opacity-30 ${accent ? "text-[var(--color-burgundy)]" : pressed ? "text-[var(--color-ink)]" : "text-[var(--gray-4)] hover:text-[var(--color-ink)]"}`}
     >
-      <span className={`inline-block h-3 w-3 border-2 ${on ? "border-[var(--color-paper)] bg-[var(--color-paper)]" : "border-[var(--gray-4)]"}`} aria-hidden="true" />
-      {label}
+      <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        <path d={d} />
+      </svg>
+      {pressed && <span className="absolute bottom-0.5 h-0.5 w-4 bg-[var(--color-ink)]" aria-hidden="true" />}
+      <span className="pointer-events-none absolute bottom-11 left-1/2 hidden -translate-x-1/2 whitespace-nowrap bg-[var(--color-ink)] px-2 py-1 text-xs text-[var(--color-paper)] group-hover:block">
+        {label}
+        {hint && <span className="block text-[11px] opacity-80">{hint}</span>}
+      </span>
     </button>
   );
 }

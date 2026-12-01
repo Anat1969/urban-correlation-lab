@@ -11,6 +11,9 @@ import { tex } from "./textures";
 export { LAYER_COLOR };
 
 export type View = "iso" | "top";
+export type Palette = "systems" | "real";
+const GRAY = new THREE.Color("#b9bcc0");
+const WHITE = new THREE.Color("#ffffff");
 const CAM: Record<View, { pos: [number, number, number]; target: [number, number, number] }> = {
   iso: { pos: [-46, 38, 58], target: [0, 0, -2] },
   top: { pos: [0, 100, 0.1], target: [0, 0, 0] },
@@ -66,6 +69,7 @@ export function OptimalScene({
   playing = false,
   xray = false,
   labels = true,
+  palette = "systems",
   controlRef,
 }: {
   objects: OptimalObject[];
@@ -76,6 +80,8 @@ export function OptimalScene({
   playing?: boolean;
   xray?: boolean;
   labels?: boolean;
+  // systems: כל תשתית בצבע שלה, וכל השאר באפור שקוף. real: חומרים מציאותיים.
+  palette?: Palette;
   controlRef?: MutableRefObject<SceneControls | null>;
 }) {
   const mount = useRef<HTMLDivElement>(null);
@@ -85,6 +91,9 @@ export function OptimalScene({
     controls: OrbitControls;
     labelObjs: Map<string, CSS2DObject>;
     cars: THREE.Group[];
+    carMats: THREE.MeshStandardMaterial[];
+    ground: THREE.MeshStandardMaterial;
+    scene: THREE.Scene;
     state: { playing: boolean; xray: boolean };
   } | null>(null);
   const pickRef = useRef(onPick);
@@ -231,6 +240,7 @@ export function OptimalScene({
       } else if (s.kind === "tree") {
         const g = new THREE.Group();
         const bark = std({ color: "#5d4630", roughness: 1 });
+        bark.userData.sysShade = 0.55;
         mats.push(bark);
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 3.4, 8), bark);
         trunk.position.y = 1.7;
@@ -269,6 +279,7 @@ export function OptimalScene({
           g.traverse((c) => (c.castShadow = true));
         } else {
           const metal = std({ color: "#3d4247", metalness: 0.7, roughness: 0.35 });
+          metal.userData.sysShade = 0.7;
           const lampM = std({ color: "#fff3c8", emissive: "#ffd36a", emissiveIntensity: 0.6 });
           lampM.userData.baseEmissive = 0.6;
           mats.push(metal, lampM);
@@ -294,6 +305,7 @@ export function OptimalScene({
       } else if (s.kind === "pipe" || s.kind === "pipeZ") {
         const flowMap = tex.flow();
         const m = std({ map: flowMap, color: LAYER_COLOR[o.layer], metalness: o.layer === "water" ? 0.3 : 0.1, roughness: 0.45 });
+        m.userData.keepMap = true;
         mats.push(m);
         const len = s.kind === "pipe" ? s.x1 - s.x0 : s.z1 - s.z0;
         const mesh = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, len, 16), m);
@@ -314,6 +326,7 @@ export function OptimalScene({
         obj.receiveShadow = true;
       } else {
         const m = std({ map: tex.dash(LAYER_COLOR[o.layer]), alphaTest: 0.1 });
+        m.userData.keepMap = true;
         mats.push(m);
         obj = new THREE.Mesh(new THREE.BoxGeometry(s.x1 - s.x0, 0.02, 0.22), m);
         obj.position.set((s.x0 + s.x1) / 2, 0.17, s.z);
@@ -323,6 +336,16 @@ export function OptimalScene({
       scene.add(obj);
       pickables.push(obj);
       entries.set(o.id, { obj, layer: o.layer, mats, base: 1, target: 1, glow: 0, underground: !!o.underground, surface });
+      // שני מצבי צבע: החומר המציאותי נשמר, וצבע המערכת מחושב מצבע השכבה
+      const flat = s.kind === "box" && s.h < 0.2;
+      for (const m of mats) {
+        m.userData.realColor = m.color.clone();
+        m.userData.realMap = m.map;
+        const c = new THREE.Color(LAYER_COLOR[o.layer]);
+        if (m.userData.sysShade) c.multiplyScalar(m.userData.sysShade);
+        else c.lerp(WHITE, flat ? 0.45 : o.id === "bld" ? 0.25 : 0.08);
+        m.userData.sysColor = m.userData.keepMap ? m.color.clone() : c;
+      }
 
       // תווית על האובייקט
       if (LABEL[o.id]) {
@@ -354,6 +377,7 @@ export function OptimalScene({
 
     // תנועה ברחוב: מכוניות סכמטיות בשני הנתיבים (המחשה, לא נתון)
     const cars: THREE.Group[] = [];
+    const carMats: THREE.MeshStandardMaterial[] = [];
     const carColors = ["#9b2c2c", "#e8e8e8", "#2c4f7c", "#3a3a3a"];
     [[8, 1], [11, -1], [8, 1], [11, -1]].forEach(([z, dir], i) => {
       const g = new THREE.Group();
@@ -362,6 +386,12 @@ export function OptimalScene({
       const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 1.6), new THREE.MeshStandardMaterial({ map: tex.glass(), roughness: 0.2 }));
       cab.position.set(-0.2, 1.5, 0);
       g.add(body, cab);
+      for (const mm of [body.material, cab.material] as THREE.MeshStandardMaterial[]) {
+        mm.transparent = true;
+        mm.userData.realColor = mm.color.clone();
+        mm.userData.realMap = mm.map;
+        carMats.push(mm);
+      }
       g.traverse((c) => (c.castShadow = true));
       g.position.set(-30 + i * 19, 0, z);
       g.userData = { dir, speed: 5 + i };
@@ -370,7 +400,7 @@ export function OptimalScene({
       cars.push(g);
     });
 
-    api.current = { entries, camera, controls, labelObjs, cars, state: { playing, xray } };
+    api.current = { entries, camera, controls, labelObjs, cars, carMats, ground: groundMat, scene, state: { playing, xray } };
 
     const ray = new THREE.Raycaster();
     const visibleHit = (e: PointerEvent) => {
@@ -495,7 +525,18 @@ export function OptimalScene({
     let undergroundActive = false;
     for (const [id, e] of a.entries) {
       const on = activeObjects.size > 0 ? activeObjects.has(id) : activeLayers.has(e.layer);
-      e.target = !any ? 1 : on ? 1 : 0.1;
+      e.target = !any ? 1 : on ? 1 : 0.14;
+      // צבע: בתצוגת מערכות, מה שלא נבחר הופך לאפור שקוף. בתצוגה מציאותית, החומר המקורי.
+      for (const m of e.mats) {
+        const sys = palette === "systems";
+        const wantMap = sys && !m.userData.keepMap ? null : (m.userData.realMap ?? null);
+        if (m.map !== wantMap) {
+          m.map = wantMap;
+          m.needsUpdate = true;
+        }
+        const base: THREE.Color = sys ? m.userData.sysColor : m.userData.realColor;
+        if (base) m.color.copy(any && !on && sys ? GRAY : base);
+      }
       // רכיב שקוף לא מטיל צל: בלי זה, הבניין הדהוי משאיר מלבן כהה על הקרקע
       e.obj.traverse((c) => {
         if (c.userData.castShadow0 === undefined) c.userData.castShadow0 = c.castShadow;
@@ -513,7 +554,20 @@ export function OptimalScene({
       const on = activeObjects.size > 0 ? activeObjects.has(id) : activeLayers.has(e.layer);
       l.visible = labels && (any ? on : DEFAULT_LABELS.includes(id) || (a.state.xray && e.underground));
     }
-  }, [activeLayers, activeObjects, xray, labels]);
+    // סביבה: בתצוגת מערכות רקע ניטרלי, קרקע ומכוניות באפור שקוף
+    const sys = palette === "systems";
+    a.scene.background = sys ? new THREE.Color("#f4f5f6") : tex.sky();
+    a.scene.fog = sys ? null : new THREE.Fog("#e8eef2", 110, 220);
+    a.ground.map = sys ? null : tex.grass(10, 6);
+    a.ground.color.set(sys ? "#e2e4e7" : "#b9c4a2");
+    a.ground.needsUpdate = true;
+    for (const m of a.carMats) {
+      m.color.copy(sys ? GRAY : m.userData.realColor);
+      m.map = sys ? null : m.userData.realMap;
+      m.opacity = sys ? 0.45 : 1;
+      m.needsUpdate = true;
+    }
+  }, [activeLayers, activeObjects, xray, labels, palette]);
 
   useEffect(() => {
     if (api.current) api.current.state.playing = playing;

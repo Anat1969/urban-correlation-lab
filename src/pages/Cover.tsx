@@ -33,7 +33,7 @@ export function Cover() {
 
           <CoverArt />
 
-          <p className="border-r-4 border-[var(--color-burgundy)] pr-4 text-lg leading-relaxed text-[var(--gray-5)] md:text-xl" aria-label="הייקו">
+          <p className="border-r-2 border-[var(--color-burgundy)] pr-4 text-lg font-light leading-relaxed text-[var(--gray-5)] md:text-xl" aria-label="הייקו">
             שורש מחפש מים,
             <br />
             הצינור עובר לידו בשקט,
@@ -98,50 +98,60 @@ function Card({ term, text }: { term: string; text: string }) {
   );
 }
 
-// אמנות מונפשת: חתך רחוב. מעל הקרקע בניין, עץ ועמוד. מתחתיה ארבעה קווים זורמים, כל אחד בעומק משלו.
+// אמנות מונפשת: חתך רחוב בשרטוט קו. כל תשתית בצבע שלה, והעומק כתוב לידה.
 function CoverArt() {
-  const pipes: { id: string; y: number; w: number; dur: number }[] = [
-    { id: "power", y: 150, w: 3, dur: 1.6 },
-    { id: "water", y: 172, w: 5, dur: 2.4 },
-    { id: "drain", y: 196, w: 7, dur: 3.2 },
-    { id: "sewer", y: 226, w: 8, dur: 4 },
+  const pipes: { id: string; name: string; depth: string; y: number; w: number; dur: number }[] = [
+    { id: "power", name: "חשמל", depth: "0.7 מ'", y: 146, w: 2, dur: 1.4 },
+    { id: "water", name: "מים", depth: "1.3 מ'", y: 168, w: 3, dur: 2.2 },
+    { id: "drain", name: "ניקוז", depth: "1.6 מ'", y: 186, w: 4, dur: 3 },
+    { id: "sewer", name: "ביוב", depth: "2.6 מ'", y: 222, w: 5, dur: 3.8 },
   ];
+  const ink = "#2b2b2b";
   return (
-    <svg viewBox="0 0 700 250" className="max-h-[30vh] w-full" role="img" aria-label="חתך רחוב: בניין, עץ ועמוד תאורה מעל הקרקע, וצנרת זורמת מתחתיה">
+    <svg viewBox="0 0 700 250" className="max-h-[30vh] w-full" role="img" aria-label="חתך רחוב: בניין, עץ ועמוד תאורה מעל הקרקע, וארבעה קווי צנרת זורמים בעומקים שונים">
       <style>{`
-        .flow { stroke-dasharray: 14 10; animation: flow linear infinite; }
-        @keyframes flow { to { stroke-dashoffset: -48; } }
-        .sway { transform-origin: 470px 120px; animation: sway 5s ease-in-out infinite alternate; }
-        @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+        .flow { stroke-dasharray: 18 8; animation: flow linear infinite; }
+        @keyframes flow { to { stroke-dashoffset: -52; } }
+        .sway { transform-origin: 470px 120px; animation: sway 6s ease-in-out infinite alternate; }
+        @keyframes sway { from { transform: rotate(-0.8deg); } to { transform: rotate(0.8deg); } }
         .glow { animation: glow 3s ease-in-out infinite alternate; }
-        @keyframes glow { from { opacity: .35; } to { opacity: .8; } }
+        @keyframes glow { from { opacity: .25; } to { opacity: .7; } }
         @media (prefers-reduced-motion: reduce) { .flow, .sway, .glow { animation: none; } }
       `}</style>
-      <rect x="0" y="120" width="700" height="130" fill="#efe6d2" />
-      <line x1="0" x2="700" y1="120" y2="120" stroke="#8a7a5a" strokeWidth="2" />
-      {/* בניין */}
-      <rect x="560" y="10" width="120" height="110" fill={LAYER_COLOR.arch} opacity="0.9" />
-      {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={575 + c * 36} y={22 + r * 24} width="20" height="13" fill="#f1d58a" opacity={(r + c) % 3 ? 0.35 : 0.9} />))}
+      <defs>
+        <pattern id="soil" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#cbbf9f" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect x="0" y="120" width="700" height="130" fill="url(#soil)" opacity="0.6" />
+      <line x1="0" x2="700" y1="120" y2="120" stroke={ink} strokeWidth="1.5" />
+      {/* בניין: מסה וקומות */}
+      <rect x="570" y="14" width="110" height="106" fill={LAYER_COLOR.arch} fillOpacity="0.1" stroke={LAYER_COLOR.arch} strokeWidth="1.5" />
+      {[1, 2, 3, 4, 5].map((f) => <line key={f} x1="570" x2="680" y1={14 + f * 17.7} y2={14 + f * 17.7} stroke={LAYER_COLOR.arch} strokeOpacity="0.35" />)}
+      <rect x="566" y="96" width="10" height="24" fill={LAYER_COLOR.arch} fillOpacity="0.5" />
       {/* עץ ושורשים */}
       <g className="sway">
-        <rect x="466" y="70" width="8" height="50" fill="#5d4630" />
-        <circle cx="470" cy="58" r="34" fill={LAYER_COLOR.land} opacity="0.9" />
-        <circle cx="448" cy="70" r="20" fill="#4f8240" />
-        <circle cx="494" cy="68" r="22" fill="#3d6e32" />
+        <line x1="470" x2="470" y1="120" y2="74" stroke={LAYER_COLOR.land} strokeWidth="2" />
+        <ellipse cx="470" cy="56" rx="38" ry="26" fill={LAYER_COLOR.land} fillOpacity="0.14" stroke={LAYER_COLOR.land} strokeWidth="1.5" />
       </g>
-      <ellipse cx="470" cy="128" rx="44" ry="26" fill="none" stroke={LAYER_COLOR.land} strokeDasharray="4 4" opacity="0.7" />
+      <ellipse cx="470" cy="124" rx="38" ry="22" fill="none" stroke={LAYER_COLOR.land} strokeDasharray="3 3" strokeOpacity="0.8" />
+      <text x="470" y="160" fontSize="10" textAnchor="middle" fill={LAYER_COLOR.land}>אזור שורשים</text>
       {/* עמוד תאורה בין העצים */}
-      <rect x="360" y="40" width="4" height="80" fill="#3d4247" />
-      <rect x="338" y="40" width="26" height="4" fill="#3d4247" />
-      <circle className="glow" cx="340" cy="50" r="14" fill="#ffd36a" />
-      {/* מסעה */}
+      <line x1="372" x2="372" y1="120" y2="48" stroke={LAYER_COLOR.light} strokeWidth="2" />
+      <line x1="372" x2="352" y1="48" y2="48" stroke={LAYER_COLOR.light} strokeWidth="2" />
+      <path className="glow" d="M346 50 L332 96 L372 96 L358 50 Z" fill={LAYER_COLOR.light} fillOpacity="0.25" />
+      {/* מסעה ורחבת כיבוי */}
       <rect x="0" y="114" width="300" height="6" fill="#4a4b4d" />
-      {/* צנרת זורמת */}
+      <rect x="180" y="110" width="110" height="4" fill={LAYER_COLOR.fire} />
+      <text x="235" y="104" fontSize="10" textAnchor="middle" fill={LAYER_COLOR.fire}>רחבת כיבוי פנויה</text>
+      {/* צנרת זורמת, כל קו בעומק משלו */}
       {pipes.map((p) => (
-        <line key={p.id} className="flow" x1="0" x2="700" y1={p.y} y2={p.y} stroke={LAYER_COLOR[p.id]} strokeWidth={p.w} strokeLinecap="round" style={{ animationDuration: `${p.dur}s` }} />
-      ))}
-      {[["חשמל", 150], ["מים", 172], ["ניקוז", 196], ["ביוב", 226]].map(([t, y]) => (
-        <text key={t} x="690" y={Number(y) - 6} fontSize="12" textAnchor="start" fill="#5a4a32">{t}</text>
+        <g key={p.id}>
+          <line className="flow" x1="0" x2="640" y1={p.y} y2={p.y} stroke={LAYER_COLOR[p.id]} strokeWidth={p.w} strokeLinecap="round" style={{ animationDuration: `${p.dur}s` }} />
+          <text x="694" y={p.y + 4} fontSize="11" textAnchor="start" fill={ink}>
+            <tspan fontWeight="700" fill={LAYER_COLOR[p.id]}>{p.name}</tspan> {p.depth}
+          </text>
+        </g>
       ))}
     </svg>
   );
