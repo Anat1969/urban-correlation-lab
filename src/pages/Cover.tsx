@@ -80,9 +80,9 @@ export function Cover() {
             controls
             playsInline
             preload="metadata"
-            aria-label="סרטון: תשתיות בקורלציה, דקה אחת"
+            aria-label="סרטון: תשתיות בקורלציה, 50 שניות"
           />
-          <figcaption className="text-center text-sm text-[var(--gray-5)]">דקה אחת: איך כל תשתית עונה לאחרות. עם קול.</figcaption>
+          <figcaption className="text-center text-sm text-[var(--gray-5)]">50 שניות: איך כל תשתית עונה לאחרות, והבינה כשותפה למיקסום. עם קול.</figcaption>
         </figure>
       </div>
     </div>
