@@ -19,8 +19,14 @@ try {
     check(`כריכה: סרטון (${width}px)`, (await page.locator('video[src="/media/short.mp4"]').count()) === 1);
     const ovf = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`כריכה: בלי גלילה אופקית (${width}px)`, ovf === 0, `overflow=${ovf}`);
+    await page.waitForSelector("ai-menu .logo", { timeout: 15000 }).catch(() => {});
+    check(`כריכה: כפתור הלוגו A&I (${width}px)`, await page.locator("ai-menu .logo").first().isVisible());
     await page.getByRole("link", { name: "כניסה לאפליקציה" }).click();
     await page.waitForTimeout(300);
+    await page.waitForSelector("header ai-menu .logo", { timeout: 15000 }).catch(() => {});
+    check(`A&I logo button in the top bar (${width}px)`, await page.locator("header ai-menu .logo").first().isVisible());
+    const ovfMenu = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`סרגל עם הלוגו בלי גלילה אופקית (${width}px)`, ovfMenu === 0, `overflow=${ovfMenu}`);
     await page.getByRole("link", { name: /תשתיות בקורלציה/ }).first().click();
     check(`הלוגו מחזיר לכריכה (${width}px)`, (await page.getByRole("link", { name: "כניסה לאפליקציה" }).count()) === 1);
     await page.getByRole("link", { name: "כניסה לאפליקציה" }).click();

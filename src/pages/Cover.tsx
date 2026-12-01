@@ -27,6 +27,9 @@ export function Cover() {
           <div className="flex items-center gap-3">
             <AppIcon size={44} />
             <span className="text-sm font-medium tracking-wide text-[var(--color-burgundy)]">מערכת יועצת לתכנון רב-תשתיתי</span>
+            <span className="mr-auto">
+              <ai-menu brand="ashdod" chat="https://claude.ai/code/session_018qeN1A7ZAVPpQTu2izueUd"></ai-menu>
+            </span>
           </div>
 
           <h1 className="text-4xl font-bold leading-tight text-[var(--color-burgundy)] md:text-5xl">תשתיות בקורלציה</h1>
