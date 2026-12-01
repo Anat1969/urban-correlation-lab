@@ -10,12 +10,14 @@ import { IDEAS, type Idea } from "../data/ideas";
 import { LAYER_QUESTIONS } from "../data/layer-questions";
 import { OPTIMAL_OBJECTS } from "../data/optimal-model";
 import { OptimalScene } from "../scene/OptimalScene";
+import { PRINCIPLES, principleById, type Principle } from "../data/principles";
 import type { Term } from "../data/glossary";
 
-type Tab = "graph" | "table" | "triangles" | "questions";
+type Tab = "graph" | "table" | "principles" | "triangles" | "questions";
 const TABS: { id: Tab; label: string; term: Term; caption: string }[] = [
   { id: "graph", label: "גרף", term: "graph", caption: "כל השכבות על מעגל אחד, והקווים ביניהן" },
   { id: "table", label: "טבלה", term: "table", caption: "כל שילוב בתא משלו, והאלכסון לכל שכבה לבד" },
+  { id: "principles", label: "עקרונות מנחים", term: "principle", caption: "ארבע מסגרות רוחביות, ואילו שכבות כל אחת מחייבת לתאם" },
   { id: "triangles", label: "שלשות", term: "triangle", caption: "שלוש שכבות שתלויות זו בזו, על כל המסך" },
   { id: "questions", label: "שאלות לבדיקה", term: "questions", caption: "לכל שכבה: מה לשאול ומה התשובה המוצעת" },
 ];
@@ -36,6 +38,14 @@ export function IdealInfra() {
   const [sel, setSel] = useState<[string, string] | null>(null);
   const [triIdx, setTriIdx] = useState(0);
   const [triPair, setTriPair] = useState<[string, string] | null>(null);
+  const [principle, setPrinciple] = useState<string | null>(null);
+  const pr = principle ? principleById(principle) : undefined;
+  const prMembers = new Set(pr ? pr.members.map((m) => m.layer) : []);
+  const pickPrinciple = (id: string) => {
+    setPrinciple(principle === id ? null : id);
+    setFocus(null);
+    setSel(null);
+  };
 
   const findEdge = (a: string, b: string) => edges.find((e) => key2(e.a, e.b) === key2(a, b));
   const pickLayer = (id: string) => {
@@ -94,8 +104,21 @@ export function IdealInfra() {
       {tab === "graph" && (
         <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
           <div className="space-y-1">
+            <PrincipleBar active={principle} onPick={pickPrinciple} />
             <Caption>לחיצה על עיגול מציגה את השכבה ואת ההנחיות שלה. לחיצה על קו מציגה את השילוב בין שתי שכבות.</Caption>
             <svg viewBox="0 0 520 500" className="mx-auto w-full max-w-[600px]" role="img" aria-label="גרף ממשקים בין תשתיות">
+              {pr && (
+                // מסגרת העיקרון: מצולע שעובר דרך השכבות שהוא מחייב, לפי סדרן על המעגל
+                <polygon
+                  aria-label={`מסגרת: ${pr.name}`}
+                  points={ids.filter((id) => prMembers.has(id)).map((id) => `${pos[id].x},${pos[id].y}`).join(" ")}
+                  fill="var(--color-burgundy)"
+                  fillOpacity={0.07}
+                  stroke="var(--color-burgundy)"
+                  strokeWidth={1.5}
+                  strokeDasharray="6 4"
+                />
+              )}
               {edges.map((e) => {
                 const A = pos[e.a];
                 const B = pos[e.b];
@@ -126,7 +149,7 @@ export function IdealInfra() {
                   <g
                     key={id}
                     transform={`translate(${p.x},${p.y})`}
-                    opacity={(focus || sel) && !on && !near ? 0.25 : 1}
+                    opacity={(focus || sel) && !on && !near ? 0.25 : pr && !prMembers.has(id) && !on ? 0.25 : 1}
                     className="cursor-pointer outline-none"
                     role="button"
                     tabIndex={0}
@@ -134,6 +157,8 @@ export function IdealInfra() {
                     onClick={() => pickLayer(id)}
                     onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && pickLayer(id)}
                   >
+                    {pr && prMembers.has(id) && <circle r={26} fill="none" stroke="var(--color-burgundy)" strokeWidth={pr.lead === id ? 3 : 1.5} />}
+                    {pr && pr.lead === id && <circle r={30} fill="none" stroke="var(--color-burgundy)" strokeWidth={1} />}
                     <circle r={20} fill={on ? LAYER_COLOR[id] : "#ffffff"} stroke={LAYER_COLOR[id]} strokeWidth={2.5} />
                     <g transform="translate(-11,-11)">
                       <LayerIcon id={id} size={22} onDark={on} />
@@ -145,7 +170,81 @@ export function IdealInfra() {
             </svg>
             <EdgeLegend />
           </div>
-          <Panel ctx={ctx} findEdge={findEdge} onPickLayer={pickLayer} onPickPair={pickPair} onClear={clear} />
+          {pr && ctx.length === 0 ? (
+            <PrincipleCard p={pr} onClose={() => setPrinciple(null)} />
+          ) : (
+            <Panel ctx={ctx} findEdge={findEdge} onPickLayer={pickLayer} onPickPair={pickPair} onClear={clear} />
+          )}
+        </div>
+      )}
+
+      {tab === "principles" && (
+        <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+          <div className="space-y-2 overflow-x-auto">
+            <Caption>כל שורה היא עיקרון, וכל עמודה שכבה. ריבוע מלא: המקור מחייב את השכבה. ריבוע ריק: פרשנות. לחיצה על שורה פותחת את העיקרון.</Caption>
+            <table className="border-collapse text-xs">
+              <thead>
+                <tr>
+                  <th className="p-1" />
+                  {DOMAINS.map((d) => (
+                    <th key={d.id} className="p-0.5 align-bottom" title={d.name}>
+                      <span className="flex flex-col items-center gap-1">
+                        <span className="whitespace-nowrap font-medium" style={{ writingMode: "sideways-lr" }}>{d.name}</span>
+                        <LayerIcon id={d.id} size={16} />
+                      </span>
+                    </th>
+                  ))}
+                  <th className="p-1 text-right font-medium">שכבות</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PRINCIPLES.map((p) => {
+                  const on = principle === p.id;
+                  return (
+                    <tr key={p.id} className={`cursor-pointer border-t border-[var(--gray-2)] ${on ? "bg-[var(--color-insight)]" : "hover:bg-[var(--gray-1)]"}`} onClick={() => pickPrinciple(p.id)}>
+                      <th scope="row" className="p-1.5 text-right">
+                        <button type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); pickPrinciple(p.id); }} className="text-right">
+                          <span className="block text-sm font-bold">{p.name}</span>
+                          <span className="block text-[11px] font-normal text-[var(--gray-4)]">{p.short}</span>
+                        </button>
+                      </th>
+                      {DOMAINS.map((d) => {
+                        const m = p.members.find((x) => x.layer === d.id);
+                        return (
+                          <td key={d.id} className="p-0.5 text-center" title={m ? `${d.name}: ${m.role}` : undefined}>
+                            {m ? (
+                              <span
+                                className="inline-block h-3.5 w-3.5"
+                                style={m.basis === "מקור" ? { background: p.lead === d.id ? "var(--color-ink)" : "var(--color-burgundy)" } : { border: "1.5px solid var(--color-burgundy)" }}
+                                aria-label={`${d.name}: ${m.basis}`}
+                              />
+                            ) : (
+                              <span className="text-[var(--gray-3)]" aria-hidden="true">·</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="p-1 text-center text-sm font-bold">{p.members.length}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[var(--gray-5)]">
+              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 bg-[var(--color-burgundy)]" />המקור מחייב</span>
+              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 border-[1.5px] border-[var(--color-burgundy)]" />פרשנות <Help term="interpretation" /></span>
+              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 bg-[var(--color-ink)]" />שכבה מובילה</span>
+            </div>
+          </div>
+          {pr ? (
+            <PrincipleCard p={pr} onClose={() => setPrinciple(null)} />
+          ) : (
+            <aside className="space-y-2 bg-[var(--gray-1)] p-4 text-sm lg:sticky lg:top-4 lg:self-start">
+              <p className="font-medium">בחרו עיקרון.</p>
+              <p className="text-[var(--gray-4)]">עיקרון מנחה הוא מסגרת מעל השכבות: הוא לא מוסיף שכבה, אלא מחייב כמה שכבות לתכנן יחד.</p>
+              <p className="text-[var(--gray-4)]">שאלה טובה להתחלה: <strong>אילו שכבות מחייבת הנגישות?</strong></p>
+            </aside>
+          )}
         </div>
       )}
 
@@ -564,5 +663,77 @@ function TriangleView({
         </div>
       </div>
     </div>
+  );
+}
+
+// שכבת-העל: ארבעה עקרונות מנחים, כל אחד מסגרת שמסמנת את השכבות שהוא מחייב לתאם
+function PrincipleBar({ active, onPick }: { active: string | null; onPick: (id: string) => void }) {
+  return (
+    <div className="space-y-1" role="group" aria-label="עקרונות מנחים">
+      <Caption>
+        שכבת-על, עקרונות מנחים: לחיצה מסמנת במסגרת את השכבות שהעיקרון מחייב לתאם. <Help term="principle" />
+      </Caption>
+      <div className="grid grid-cols-2 gap-1 md:grid-cols-4">
+        {PRINCIPLES.map((p) => {
+          const on = active === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick(p.id)}
+              className={`flex items-baseline justify-between gap-2 border-r-[3px] border-[var(--color-burgundy)] px-2 py-1.5 text-right text-sm transition ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-white shadow-sm hover:bg-[var(--gray-1)]"}`}
+            >
+              <span className="font-medium">{p.name}</span>
+              <span className={`text-[11px] ${on ? "opacity-80" : "text-[var(--gray-4)]"}`}>{p.members.length} שכבות</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PrincipleCard({ p, onClose }: { p: Principle; onClose: () => void }) {
+  const layers = useMemo(() => new Set(p.members.map((m) => m.layer)), [p]);
+  const none = useMemo(() => new Set<string>(), []);
+  return (
+    <aside className="space-y-3 bg-white p-4 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.1)] lg:sticky lg:top-4 lg:self-start" aria-live="polite" style={{ borderRight: "4px solid var(--color-burgundy)" }}>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-lg font-bold">
+          {p.name} <span className="text-sm font-normal text-[var(--gray-4)]">{p.short}</span>
+        </h2>
+        <button type="button" onClick={onClose} className="bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">נקה בחירה</button>
+      </div>
+      <p><span className="insight">{p.insight}.</span></p>
+      <p className="text-[var(--gray-5)]">{p.what}</p>
+      <div className="h-[200px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
+        <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={layers} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
+      </div>
+      <div className="space-y-1">
+        <p className="font-medium">מחייב לתאם {p.members.length} שכבות</p>
+        <ul className="space-y-1">
+          {(p.members.length > 10 ? p.members.filter((m) => m.layer === p.lead) : p.members).map((m) => (
+            <li key={m.layer} className="flex items-start gap-1.5">
+              <LayerIcon id={m.layer} size={15} className="mt-0.5" />
+              <span>
+                <strong>{domainName(m.layer)}</strong>
+                {p.lead === m.layer && <span className="mr-1 bg-[var(--color-ink)] px-1 text-[10px] text-[var(--color-paper)]">מובילה</span>}
+                : {m.role}
+                {m.basis === "פרשנות" && <span className="mr-1 text-xs text-[var(--gray-4)]">(פרשנות <Help term="interpretation" />)</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {p.members.length > 10 && <p className="text-[var(--gray-5)]">וכל 15 השכבות האחרות: עלות מחזור חיים ותכנון תחזוקה כבר באפיון.</p>}
+      </div>
+      <div className="space-y-0.5 border-r-2 border-[var(--color-burgundy)] pr-2">
+        <p className="font-medium">{p.question}</p>
+        <p className="text-[var(--gray-5)]"><span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>{p.answer}</p>
+      </div>
+      <p className="flex flex-wrap items-center gap-1 text-xs text-[var(--gray-4)]">
+        מקור: {p.source}. {p.sourceStatus} <Help term="sourceUnverified" />
+      </p>
+    </aside>
   );
 }

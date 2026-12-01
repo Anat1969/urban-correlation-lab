@@ -114,6 +114,13 @@ try {
     await helpBtn.click();
     check(`סימן שאלה מסביר ממשק חד-צדדי (${width}px)`, ((await page.getByRole("tooltip").textContent()) ?? "").includes("רק שכבה אחת"));
     await page.keyboard.press("Escape");
+    // שכבת העקרונות המנחים
+    await page.getByRole("button", { name: /^נגישות/ }).click();
+    check(`עיקרון מנחה מסמן מסגרת על הגרף (${width}px)`, (await page.locator('polygon[aria-label="מסגרת: נגישות"]').count()) === 1);
+    check(`כרטיס העיקרון: 7 שכבות ומקור לא מאומת (${width}px)`, (await page.getByText("מחייב לתאם 7 שכבות").count()) === 1 && (await page.getByText("לא אומת מול הנוסח").count()) >= 1);
+    await page.getByRole("tab", { name: "עקרונות מנחים" }).click();
+    await page.getByRole("button", { name: /ניהול מחזור חיים/ }).first().click();
+    check(`מטריצת העקרונות פותחת עיקרון (${width}px)`, (await page.locator("aside h2", { hasText: "ניהול מחזור חיים" }).count()) === 1);
     await page.getByRole("tab", { name: "טבלה" }).click();
     await page.getByRole("button", { name: /^כבאות: ההנחיות של השכבה/ }).click();
     check(`תא באלכסון פותח את הנחיות השכבה (${width}px)`, (await page.locator("aside h2").first().textContent())?.trim() === "כבאות");
