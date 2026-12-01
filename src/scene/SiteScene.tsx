@@ -46,6 +46,8 @@ export function SiteScene({ view, preset = "iso", onSelect, onError }: Props) {
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // הקנבס נמתח לגודל המיכל. בלי זה, בהגדלת תצוגה מעל 100% הקנבס גדל בלולאה בלי סוף.
+    Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%" });
     renderer.localClippingEnabled = true;
     mount.appendChild(renderer.domElement);
 

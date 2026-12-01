@@ -30,6 +30,8 @@ export function RealSiteScene({ model, layers, shadow, markers = [], heightClass
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // הקנבס נמתח לגודל המיכל. בלי זה, בהגדלת תצוגה מעל 100% הקנבס גדל בלולאה בלי סוף.
+    Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%" });
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#ffffff");
@@ -173,5 +175,5 @@ export function RealSiteScene({ model, layers, shadow, markers = [], heightClass
     }
   }, [layers, model]);
 
-  return <div ref={mount} className={`${heightClass} w-full border border-[var(--color-line)]`} role="img" aria-label="תצוגה תלת-ממדית של נאות ספיר" />;
+  return <div ref={mount} className={`${heightClass} w-full overflow-hidden border border-[var(--color-line)]`} role="img" aria-label="תצוגה תלת-ממדית של נאות ספיר" />;
 }
