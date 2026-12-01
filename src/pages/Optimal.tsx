@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DOMAINS, domainName } from "../data/infra";
 import { CATEGORY_LABEL, DOMAIN_CATEGORY, type Category } from "../data/infra-visual";
 import { IDEAS } from "../data/ideas";
 import { NON_SPATIAL, OPTIMAL_OBJECTS, ROLE } from "../data/optimal-model";
 import { checkOptimal, type RuleCheck } from "../engine/optimal-check";
-import { LAYER_COLOR, OptimalScene } from "../scene/OptimalScene";
+import { LAYER_COLOR, OptimalScene, type SceneControls } from "../scene/OptimalScene";
 import { SectionView } from "../scene/SectionView";
 import { LayerIcon } from "../components/LayerIcon";
 import { Help } from "../components/Help";
@@ -40,6 +40,22 @@ export function Optimal() {
   const [rule, setRule] = useState<string | null>(null);
   const [objId, setObjId] = useState<string | null>(null);
   const [view, setView] = useState<View>("iso");
+  const [playing, setPlaying] = useState(false);
+  const [xray, setXray] = useState(false);
+  const [labels, setLabels] = useState(true);
+  const [showInfo, setShowInfo] = useState(() => window.innerWidth >= 768);
+  const [fs, setFs] = useState(false);
+  const ctl = useRef<SceneControls | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const on = () => setFs(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggleFs = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void stageRef.current?.requestFullscreen?.();
+  };
 
   const activeLayers = useMemo(() => new Set([layer, pair].filter(Boolean) as string[]), [layer, pair]);
   const activeObjects = useMemo(() => {
@@ -75,6 +91,9 @@ export function Optimal() {
     ? [...new Set(IDEAS.filter((i) => i.layers.includes(layer)).map((i) => (i.layers[0] === layer ? i.layers[1] : i.layers[0])))]
     : [];
   const selectedObj = objId ? OPTIMAL_OBJECTS.find((o) => o.id === objId) : null;
+  const n = (pred: (id: string) => boolean) => OPTIMAL_OBJECTS.filter((o) => pred(o.id)).length;
+  const counts = `${n((id) => id.startsWith("tree"))} עצים · ${n((id) => id.startsWith("lamp") || id.startsWith("lowLamp"))} עמודי תאורה · ${OPTIMAL_OBJECTS.filter((o) => o.underground).length} קווי צנרת · ${n((id) => id.startsWith("sewerLid") || id === "waterBox" || id.startsWith("inlet"))} מכסים`;
+  const xrayOn = xray || OPTIMAL_OBJECTS.some((o) => o.underground && (activeObjects.size > 0 ? activeObjects.has(o.id) : activeLayers.has(o.layer)));
 
   return (
     <section className="space-y-4">
@@ -88,25 +107,6 @@ export function Optimal() {
             <strong>{met}</strong> מתוך <strong>{spatial.length}</strong> הנחיות מרחביות מתקיימות במודל, בבדיקה על הגיאומטריה. <Help term="met" />
           </p>
         </div>
-        <div className="space-y-1">
-          <Caption>בחרו איך להסתכל על המודל:</Caption>
-          <div role="group" aria-label="מבט" className="flex gap-1">
-            {VIEWS.map((v) => (
-              <span key={v.id} className="flex items-center gap-1">
-                <button
-                  type="button"
-                  title={v.hint}
-                  aria-pressed={view === v.id}
-                  onClick={() => setView(v.id)}
-                  className={`px-3 py-2 text-sm font-medium shadow-sm transition ${view === v.id ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
-                >
-                  {v.label}
-                </button>
-                <Help term={v.term} />
-              </span>
-            ))}
-          </div>
-        </div>
       </header>
       <Intro
         see={<>בניין מגורים, חצר ורחוב, ובהם <strong>16 תשתיות</strong>, כל אחת במקום שההנחיות מגדירות. אידיאל תיאורטי, לא אתר אמיתי.</>}
@@ -115,15 +115,88 @@ export function Optimal() {
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.618fr_1fr]">
-        <div className="relative h-[52vh] min-h-[340px] bg-white shadow-[0_1px_8px_rgba(0,0,0,0.12)] lg:h-[calc(100vh-190px)]">
-          {view === "section" ? (
-            <SectionView activeLayers={activeLayers} activeObjects={activeObjects} onPick={pickObject} />
-          ) : (
-            <>
-              <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={activeLayers} activeObjects={activeObjects} view={view} onPick={pickObject} />
-              <p className="pointer-events-none absolute bottom-2 right-3 text-xs text-[var(--gray-4)]">גררו לסיבוב, גלגלת לקירוב, לחיצה על רכיב בוחרת אותו</p>
-            </>
-          )}
+        <div ref={stageRef} className={`space-y-2 ${fs ? "flex h-screen flex-col bg-white p-3" : ""}`}>
+          <div className={`relative bg-white shadow-[0_1px_8px_rgba(0,0,0,0.12)] ${fs ? "min-h-0 flex-1" : "h-[52vh] min-h-[340px] lg:h-[calc(100vh-250px)]"}`}>
+            {view === "section" ? (
+              <SectionView activeLayers={activeLayers} activeObjects={activeObjects} onPick={pickObject} />
+            ) : (
+              <OptimalScene
+                objects={OPTIMAL_OBJECTS}
+                activeLayers={activeLayers}
+                activeObjects={activeObjects}
+                view={view}
+                onPick={pickObject}
+                playing={playing}
+                xray={xray}
+                labels={labels}
+                controlRef={ctl}
+              />
+            )}
+            {showInfo ? (
+              <div className="absolute left-3 top-3 z-10 w-60 space-y-1.5 bg-white/75 p-3 text-xs shadow-md backdrop-blur-sm" aria-label="מידע על המודל">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold">על המודל</span>
+                  <button type="button" onClick={() => setShowInfo(false)} className="px-1 text-[var(--gray-4)] hover:text-[var(--color-ink)]" aria-label="הסתר מידע">הסתר</button>
+                </div>
+                <p><strong>16</strong> שכבות · <strong>{OPTIMAL_OBJECTS.length}</strong> רכיבים</p>
+                <p><strong>{met}</strong> מתוך <strong>{spatial.length}</strong> הנחיות מתקיימות</p>
+                <p className="text-[var(--gray-5)]">{counts}</p>
+                {layer && (
+                  <p className="flex items-center gap-1 border-t border-[var(--gray-2)] pt-1.5">
+                    <LayerIcon id={layer} size={14} />
+                    <strong>{domainName(layer)}</strong>: {layerObjects.length} רכיבים, {layerChecks.length} הנחיות, {layerChecks.filter((c) => c.ok).length} מתקיימות
+                  </p>
+                )}
+                {playing && view !== "section" && <p className="text-[var(--gray-5)]">בתנועה: זרימה בצינורות, זרם בכבל, רוח בעצים, תנועה ברחוב.</p>}
+                {xrayOn && view !== "section" && <p className="text-[var(--gray-5)]">הקרקע שקופה: רואים את הצנרת בעומקים שלה.</p>}
+              </div>
+            ) : (
+              <button type="button" onClick={() => setShowInfo(true)} className="absolute left-3 top-3 z-10 bg-white/80 px-2 py-1 text-xs shadow-sm backdrop-blur-sm">
+                מידע על המודל
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-1">
+            <Caption>{view === "section" ? "בחתך: לחיצה על רכיב בוחרת אותו. סיבוב וזום פועלים בתלת-ממד." : "הפעלה מראה את התשתיות בפעולה. גררו במודל לסיבוב, או השתמשו בכפתורים."}</Caption>
+            <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="פקדי המודל">
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                disabled={view === "section"}
+                aria-pressed={playing}
+                className="flex items-center gap-2 bg-[var(--color-burgundy)] px-4 py-2.5 text-sm font-bold text-white shadow-md disabled:opacity-40"
+              >
+                <Glyph d={playing ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M8 5l11 7-11 7z"} fill />
+                {playing ? "עצירה" : "הפעלה"}
+              </button>
+              <span className="mx-1 h-8 w-px bg-[var(--gray-2)]" aria-hidden="true" />
+              {VIEWS.map((v) => (
+                <span key={v.id} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    title={v.hint}
+                    aria-pressed={view === v.id}
+                    onClick={() => setView(v.id)}
+                    className={`px-3 py-2.5 text-sm font-medium shadow-sm transition ${view === v.id ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+                  >
+                    {v.label}
+                  </button>
+                  <Help term={v.term} />
+                </span>
+              ))}
+              <span className="mx-1 h-8 w-px bg-[var(--gray-2)]" aria-hidden="true" />
+              <Tool label="סיבוב ימינה" off={view === "section"} onClick={() => ctl.current?.rotate(-30)} d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
+              <Tool label="סיבוב שמאלה" off={view === "section"} onClick={() => ctl.current?.rotate(30)} d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" />
+              <Tool label="קירוב" off={view === "section"} onClick={() => ctl.current?.zoom(0.75)} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6" />
+              <Tool label="הרחקה" off={view === "section"} onClick={() => ctl.current?.zoom(1.33)} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6" />
+              <Tool label="איפוס תצוגה" off={view === "section"} onClick={() => ctl.current?.reset()} d="M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+              <Tool label={fs ? "יציאה ממסך מלא" : "מסך מלא"} onClick={toggleFs} d={fs ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+              <span className="mx-1 h-8 w-px bg-[var(--gray-2)]" aria-hidden="true" />
+              <Toggle label="מתחת לקרקע" on={xrayOn} off={view === "section"} onClick={() => setXray((x) => !x)} />
+              <Toggle label="תוויות" on={labels} off={view === "section"} onClick={() => setLabels((x) => !x)} />
+            </div>
+          </div>
         </div>
 
         <aside className="space-y-4 lg:h-[calc(100vh-190px)] lg:overflow-y-auto" aria-live="polite">
@@ -288,5 +361,37 @@ function Status({ c }: { c: RuleCheck }) {
     <span className="bg-[#e3f1e4] px-1.5 text-xs font-medium text-[#1f5a2a]">מתקיים במודל</span>
   ) : (
     <span className="bg-[#fbe3e1] px-1.5 text-xs font-medium text-[#a3180f]">לא מתקיים</span>
+  );
+}
+
+function Glyph({ d, fill = false }: { d: string; fill?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
+function Tool({ label, d, onClick, off = false }: { label: string; d: string; onClick: () => void; off?: boolean }) {
+  return (
+    <button type="button" title={label} aria-label={label} disabled={off} onClick={onClick} className="flex items-center gap-1.5 bg-[var(--gray-1)] px-3 py-2.5 text-sm shadow-sm hover:bg-[var(--gray-2)] disabled:opacity-40">
+      <Glyph d={d} />
+      <span className="hidden xl:inline">{label}</span>
+    </button>
+  );
+}
+
+function Toggle({ label, on, onClick, off = false }: { label: string; on: boolean; onClick: () => void; off?: boolean }): ReactNode {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      disabled={off}
+      onClick={onClick}
+      className={`flex items-center gap-1.5 px-3 py-2.5 text-sm shadow-sm disabled:opacity-40 ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+    >
+      <span className={`inline-block h-3 w-3 border-2 ${on ? "border-[var(--color-paper)] bg-[var(--color-paper)]" : "border-[var(--gray-4)]"}`} aria-hidden="true" />
+      {label}
+    </button>
   );
 }

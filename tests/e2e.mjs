@@ -24,6 +24,31 @@ try {
     const nums = summary.match(/(\d+) מתוך (\d+)/);
     check(`כל ההנחיות המרחביות מתקיימות (${width}px)`, !!nums && nums[1] === nums[2], summary);
 
+    // המודל התלת-ממדי: תוויות, ריחוף, הפעלה, פקדים
+    await page.waitForTimeout(800);
+    const shownLabels = await page.evaluate(() => [...document.querySelectorAll(".scene-label")].filter((e) => getComputedStyle(e).display !== "none").length);
+    check(`תוויות על המודל (${width}px)`, shownLabels >= 5, `labels=${shownLabels}`);
+    const cv = await page.locator("canvas").first().boundingBox();
+    await page.mouse.move(cv.x + cv.width * 0.45, cv.y + cv.height * 0.3);
+    await page.waitForTimeout(400);
+    check(`ריחוף על רכיב מציג הסבר (${width}px)`, ((await page.getByRole("tooltip").first().textContent().catch(() => "")) ?? "").includes("שכבה:"));
+    await page.mouse.move(1, 1);
+    await page.getByRole("button", { name: "הפעלה" }).click();
+    check(`הפעלה עוברת לעצירה (${width}px)`, (await page.getByRole("button", { name: "עצירה" }).count()) === 1);
+    await page.getByRole("button", { name: "עצירה" }).click();
+    for (const name of ["סיבוב ימינה", "סיבוב שמאלה", "קירוב", "הרחקה", "איפוס תצוגה"]) await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("button", { name: "מסך מלא", exact: true }).click();
+    await page.waitForTimeout(400);
+    const inFs = (await page.getByRole("button", { name: "יציאה ממסך מלא" }).count()) === 1;
+    check(`מסך מלא נפתח ונסגר (${width}px)`, inFs);
+    if (inFs) await page.getByRole("button", { name: "יציאה ממסך מלא" }).click();
+    await page.waitForTimeout(400);
+    check(`פקדי ניווט ליד המודל (${width}px)`, (await page.getByRole("toolbar", { name: "פקדי המודל" }).count()) === 1);
+    if ((await page.getByRole("button", { name: "מידע על המודל" }).count()) > 0) await page.getByRole("button", { name: "מידע על המודל" }).click();
+    await page.getByRole("button", { name: "מתחת לקרקע" }).click();
+    check(`מתחת לקרקע מוצג במידע על המודל (${width}px)`, (await page.getByText("הקרקע שקופה").count()) === 1);
+    await page.getByRole("button", { name: "מתחת לקרקע" }).click();
+
     // כל כפתור משנה משהו על המסך
     await page.getByRole("button", { name: "כבאות", exact: true }).click();
     check(`בחירת תשתית פותחת פרטים (${width}px)`, (await page.locator("aside h2").first().textContent())?.trim() === "כבאות");
@@ -40,7 +65,14 @@ try {
     await page.getByRole("button", { name: "מבט כללי", exact: true }).click();
     await page.waitForTimeout(400);
     const box = await page.locator("canvas").boundingBox();
-    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.35);
+    // מחפשים נקודה שיש בה רכיב (הריחוף מציג הסבר), ולוחצים עליה
+    let target = null;
+    for (const [fx, fy] of [[0.5, 0.35], [0.4, 0.4], [0.55, 0.5], [0.3, 0.5], [0.6, 0.3], [0.5, 0.6]]) {
+      await page.mouse.move(box.x + box.width * fx, box.y + box.height * fy);
+      await page.waitForTimeout(150);
+      if ((await page.getByRole("tooltip").count()) > 0) { target = [fx, fy]; break; }
+    }
+    if (target) await page.mouse.click(box.x + box.width * target[0], box.y + box.height * target[1]);
     await page.waitForTimeout(300);
     check(`לחיצה על רכיב במודל התלת-ממדי בוחרת אותו (${width}px)`, (await page.locator("aside h2").count()) === 1);
 
