@@ -4,9 +4,6 @@ import { Button, QA } from "../components/ui";
 import { DOMAINS, buildEdges, domainName, narrate, triangles, type Edge } from "../data/infra";
 import { CATEGORY_COLOR, CATEGORY_LABEL, DOMAIN_CATEGORY, circleLayout } from "../data/infra-visual";
 import { IDEAS, type Idea } from "../data/ideas";
-import { RealSiteScene, type Marker } from "../scene/RealSiteScene";
-import { buildModel1887View } from "../data/cases/model1887-view";
-import { allMarkers1887, ideaIdsFor, placementsForLayers } from "../data/cases/model1887-markers";
 
 type Tab = "graph" | "table" | "triangles" | "questions";
 const TABS: { id: Tab; label: string }[] = [
@@ -27,8 +24,6 @@ export function IdealInfra() {
   const [focus, setFocus] = useState<string | null>(null);
   const [triIdx, setTriIdx] = useState<number | null>(null);
   const [ideaIdx, setIdeaIdx] = useState(0);
-  const model = useMemo(() => buildModel1887View().model, []);
-  const allPlace = useMemo(() => allMarkers1887(), []);
 
   const findEdge = (a: string, b: string): Edge | undefined =>
     edges.find((e) => [e.a, e.b].sort().join("|") === [a, b].sort().join("|"));
@@ -48,17 +43,11 @@ export function IdealInfra() {
     (sel !== null && [e.a, e.b].sort().join("|") === [...sel].sort().join("|"));
 
   const ctxLayers: string[] = activeTri ? [...activeTri] : sel ? [sel[0], sel[1]] : focus ? [focus] : [];
-  const ctxIdeas: Idea[] = IDEAS.filter((i) => ideaIdsFor(ctxLayers).has(i.id));
-  const shownIdea: Idea | undefined = ctxIdeas[Math.min(ideaIdx, Math.max(ctxIdeas.length - 1, 0))];
-  const markers: Marker[] = useMemo(
-    () =>
-      placementsForLayers(allPlace, ctxLayers).map((pl) => {
-        const idea = IDEAS.find((i) => i.id === pl.ideaId)!;
-        return { x: pl.x, y: pl.y, color: CATEGORY_COLOR[DOMAIN_CATEGORY[idea.layers[0]]], label: pl.label };
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [allPlace, ctxLayers.join("|")],
+  // הנחיות לפי ההקשר: תשתית אחת, שילוב, או שלשה (כל זוג בתוכה)
+  const ctxIdeas: Idea[] = IDEAS.filter((i) =>
+    ctxLayers.length === 1 ? i.layers.includes(ctxLayers[0]) : i.layers.every((l) => ctxLayers.includes(l)),
   );
+  const shownIdea: Idea | undefined = ctxIdeas[Math.min(ideaIdx, Math.max(ctxIdeas.length - 1, 0))];
   const focusNeighbors = focus
     ? edges
         .filter((e) => e.a === focus || e.b === focus)
@@ -67,16 +56,14 @@ export function IdealInfra() {
 
   const panel = (
     <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-live="polite" aria-label="פרטים">
-      <div className="space-y-1">
-        <p className="text-xs text-[var(--gray-4)]">{ctxLayers.length ? `פתרונות במודל: ${ctxLayers.map(domainName).join(" ו")}` : "פתרונות במודל: בחרו תשתית או שילוב"}</p>
-        <RealSiteScene
-          model={model}
-          layers={{ buildings: true, trees: true, hydrants: true, lamps: true, fire: true, conflictsOnly: false }}
-          shadow={null}
-          markers={markers}
-          heightClass="h-[260px]"
-        />
-      </div>
+      {ctxLayers.length > 0 && (
+        <a
+          href={`#/?layers=${ctxLayers.slice(0, 2).join(",")}`}
+          className="block bg-[var(--color-burgundy)] px-4 py-3 text-center text-sm font-medium text-white shadow-sm"
+        >
+          הצג במודל האופטימלי: {ctxLayers.slice(0, 2).map(domainName).join(" ו")}
+        </a>
+      )}
       {focus && !activeTri && !sel ? (
         <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[focus]]}` }}>
           <h2 className="font-medium">{domainName(focus)}</h2>
@@ -215,7 +202,7 @@ export function IdealInfra() {
                   <th className="p-1 text-right">תחום</th>
                   {DOMAINS.map((d) => (
                     <th key={d.id} className="p-1 align-bottom" title={d.name}>
-                      <span style={{ writingMode: "vertical-rl" }}>{d.name}</span>
+                      <span className="inline-block whitespace-nowrap" style={{ writingMode: "sideways-lr" }}>{d.name}</span>
                     </th>
                   ))}
                 </tr>
@@ -232,13 +219,17 @@ export function IdealInfra() {
                         <td key={col.id} className="p-1 text-center">
                           {m ? (
                             <button
-                              className={`min-w-7 px-1 py-1 font-bold ${isSel ? "bg-[var(--color-insight)]" : ""}`}
-                              style={{ color: m === "הדדי" ? "var(--color-burgundy)" : "var(--gray-4)" }}
-                              aria-label={`${row.name} ו${col.name}: ${m}`}
+                              className={`inline-flex min-w-8 items-center justify-center gap-0.5 px-1 py-1 ${isSel ? "bg-[var(--color-insight)]" : "hover:bg-[var(--gray-1)]"}`}
+                              aria-label={`${row.name} ו${col.name}: ${m === "הדדי" ? "ממשק הדדי" : "ממשק חד-צדדי"}, ${n} הנחיות`}
+                              title={`${row.name} ו${col.name}: ${m === "הדדי" ? "שני התחומים מצהירים" : "רק אחד מצהיר"}`}
                               onClick={() => { setSel([row.id, col.id]); setTriIdx(null); }}
                             >
-                              {m === "הדדי" ? "ד" : "ח"}
-                              {n > 0 && <sup className="ml-0.5 text-[10px]" style={{ color: CATEGORY_COLOR[DOMAIN_CATEGORY[row.id]] }}>{n}</sup>}
+                              <span
+                                className="inline-block h-3 w-3"
+                                style={m === "הדדי" ? { background: "var(--color-burgundy)" } : { border: "1.5px solid var(--color-burgundy)" }}
+                                aria-hidden="true"
+                              />
+                              {n > 0 && <span className="text-[10px] font-medium">{n}</span>}
                             </button>
                           ) : (
                             <span className="text-[var(--gray-3)]" aria-hidden="true">·</span>
@@ -250,7 +241,11 @@ export function IdealInfra() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-xs text-[var(--gray-4)]">ד = הדדי. ח = חד-צדדי. המספר הקטן = רעיונות לשילוב. לחיצה על תא פותחת את הפרטים לצד הטבלה.</p>
+            <p className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[var(--gray-4)]">
+              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 bg-[var(--color-burgundy)]" aria-hidden="true" />ממשק הדדי: שני התחומים מצהירים</span>
+              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 border-[1.5px] border-[var(--color-burgundy)]" aria-hidden="true" />חד-צדדי: רק אחד מצהיר</span>
+              <span>מספר: הנחיות לשילוב. לחיצה על תא פותחת את הפרטים.</span>
+            </p>
           </div>
           {panel}
         </div>

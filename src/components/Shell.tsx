@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import type { Route } from "../routes";
 
+// הדוגמאות (נאות ספיר, מודל 1887, החלטות) יצאו מהניווט: המיקוד הוא המודל האופטימלי.
 const NAV: { route: Route; label: string }[] = [
-  { route: "ideal", label: "תשתיות" },
-  { route: "model1887", label: "מודל" },
-  { route: "case", label: "נאות ספיר" },
-  { route: "decisions", label: "החלטות" },
+  { route: "home", label: "המודל האופטימלי" },
+  { route: "ideal", label: "הקשרים בין התשתיות" },
 ];
 
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
@@ -19,7 +18,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           {NAV.map((item) => (
             <a
               key={item.route}
-              href={`#/${item.route}`}
+              href={item.route === "home" ? "#/" : `#/${item.route}`}
               aria-current={route === item.route ? "page" : undefined}
               className={`px-3 py-2 text-sm ${
                 route === item.route
@@ -32,7 +31,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           ))}
         </nav>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6 md:px-8">{children}</main>
+      <main className={`mx-auto px-4 py-4 md:px-8 ${route === "home" ? "max-w-[1600px]" : "max-w-6xl"}`}>{children}</main>
     </div>
   );
 }

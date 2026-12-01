@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Shell } from "./components/Shell";
 import { parseRoute, type Route } from "./routes";
-import { Home } from "./pages/Home";
+import { Optimal } from "./pages/Optimal";
 import { Projects } from "./pages/Projects";
 import { Model } from "./pages/Model";
 import { Knowledge } from "./pages/Knowledge";
@@ -19,16 +19,20 @@ function currentRoute(): Route {
 
 export function App() {
   const [route, setRoute] = useState<Route>(currentRoute);
+  const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
-    const onChange = () => setRoute(currentRoute());
+    const onChange = () => {
+      setRoute(currentRoute());
+      setHash(window.location.hash);
+    };
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
 
   return (
     <Shell route={route}>
-      {route === "home" && <Home />}
+      {route === "home" && <Optimal key={hash} />}
       {route === "projects" && <Projects />}
       {route === "model" && <Model />}
       {route === "knowledge" && <Knowledge />}
