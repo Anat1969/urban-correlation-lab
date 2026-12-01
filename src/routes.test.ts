@@ -16,6 +16,10 @@ describe("ניתוב", () => {
     expect(parseRoute("#/model1887")).toBe("model1887");
     expect(parseRoute("#/ideal")).toBe("ideal");
   });
+  it("פרמטרים אחרי ? לא משנים את המסך", () => {
+    expect(parseRoute("#/?layers=fire,land")).toBe("home");
+    expect(parseRoute("#/ideal?x=1")).toBe("ideal");
+  });
   it("נתיב לא ידוע חוזר לבית", () => {
     expect(parseRoute("#/nope")).toBe("home");
   });

@@ -4,6 +4,6 @@ const ROUTES: Route[] = ["home", "projects", "model", "knowledge", "analysis", "
 
 // ניתוב לפי hash: אין תלות בספריית ניתוב בשלב זה.
 export function parseRoute(hash: string): Route {
-  const name = hash.replace(/^#\/?/, "") || "home";
+  const name = hash.replace(/^#\/?/, "").split("?")[0] || "home";
   return (ROUTES as string[]).includes(name) ? (name as Route) : "home";
 }
