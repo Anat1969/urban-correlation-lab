@@ -17,7 +17,8 @@ describe("ניתוב", () => {
     expect(parseRoute("#/ideal")).toBe("ideal");
   });
   it("פרמטרים אחרי ? לא משנים את המסך", () => {
-    expect(parseRoute("#/?layers=fire,land")).toBe("home");
+    expect(parseRoute("#/?layers=fire,land")).toBe("optimal");
+    expect(parseRoute("#/optimal?layers=fire")).toBe("optimal");
     expect(parseRoute("#/ideal?x=1")).toBe("ideal");
   });
   it("נתיב לא ידוע חוזר לבית", () => {

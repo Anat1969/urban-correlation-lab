@@ -15,6 +15,16 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${BASE}/#/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    check(`כריכה: כותרת, חזון, בעיה ופתרון (${width}px)`, (await page.locator("h1", { hasText: "תשתיות בקורלציה" }).count()) === 1 && (await page.getByText("הפתרון", { exact: true }).count()) === 1);
+    check(`כריכה: סרטון (${width}px)`, (await page.locator('video[src="/media/short.mp4"]').count()) === 1);
+    const ovf = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`כריכה: בלי גלילה אופקית (${width}px)`, ovf === 0, `overflow=${ovf}`);
+    await page.getByRole("link", { name: "כניסה לאפליקציה" }).click();
+    await page.waitForTimeout(300);
+    await page.getByRole("link", { name: /תשתיות בקורלציה/ }).first().click();
+    check(`הלוגו מחזיר לכריכה (${width}px)`, (await page.getByRole("link", { name: "כניסה לאפליקציה" }).count()) === 1);
+    await page.getByRole("link", { name: "כניסה לאפליקציה" }).click();
+    await page.waitForTimeout(300);
     check(`בית הוא המודל האופטימלי (${width}px)`, (await page.locator("h1").first().textContent())?.includes("המודל האופטימלי") ?? false);
     await page.waitForTimeout(500);
     check(`המודל מציג קנבס (${width}px)`, (await page.locator("canvas").count()) >= 1);
@@ -29,9 +39,14 @@ try {
     const shownLabels = await page.evaluate(() => [...document.querySelectorAll(".scene-label")].filter((e) => getComputedStyle(e).display !== "none").length);
     check(`תוויות על המודל (${width}px)`, shownLabels >= 5, `labels=${shownLabels}`);
     const cv = await page.locator("canvas").first().boundingBox();
-    await page.mouse.move(cv.x + cv.width * 0.45, cv.y + cv.height * 0.3);
-    await page.waitForTimeout(400);
-    check(`ריחוף על רכיב מציג הסבר (${width}px)`, ((await page.getByRole("tooltip").first().textContent().catch(() => "")) ?? "").includes("שכבה:"));
+    let tip = "";
+    for (const [fx, fy] of [[0.45, 0.3], [0.5, 0.45], [0.4, 0.55], [0.6, 0.4], [0.5, 0.65], [0.3, 0.5]]) {
+      await page.mouse.move(cv.x + cv.width * fx, cv.y + cv.height * fy);
+      await page.waitForTimeout(250);
+      tip = (await page.getByRole("tooltip").first().textContent({ timeout: 500 }).catch(() => "")) ?? "";
+      if (tip.includes("שכבה:")) break;
+    }
+    check(`ריחוף על רכיב מציג הסבר (${width}px)`, tip.includes("שכבה:"));
     await page.mouse.move(1, 1);
     await page.getByRole("button", { name: "הפעלה" }).click();
     check(`הפעלה עוברת לעצירה (${width}px)`, (await page.getByRole("button", { name: "עצירה" }).count()) === 1);
@@ -117,7 +132,7 @@ try {
   }
   // הגדלת תצוגה של Windows (125%): הקנבס לא גדל בלולאה
   const hi = await browser.newPage({ viewport: { width: 1536, height: 760 }, deviceScaleFactor: 1.25 });
-  await hi.goto(`${BASE}/#/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await hi.goto(`${BASE}/#/optimal`, { waitUntil: "domcontentloaded", timeout: 60000 });
   await hi.waitForTimeout(1500);
   const cb = await hi.locator("canvas").boundingBox();
   const hs = await hi.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

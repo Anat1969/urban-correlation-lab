@@ -252,7 +252,7 @@ export function IdealInfra() {
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {DOMAINS.map((d) => (
               <div key={d.id} className="space-y-2 bg-white p-3 text-sm shadow-[0_1px_6px_rgba(0,0,0,0.1)]" style={{ borderRight: `4px solid ${LAYER_COLOR[d.id]}` }}>
-                <a href={`#/?layers=${d.id}`} className="flex items-center gap-1.5 font-bold hover:underline">
+                <a href={`#/optimal?layers=${d.id}`} className="flex items-center gap-1.5 font-bold hover:underline">
                   <LayerIcon id={d.id} size={18} />
                   {d.name}
                 </a>
@@ -383,7 +383,7 @@ function Panel({
         <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
       </div>
       <Caption>הכפתור פותח את המודל המלא, עם המדידה של כל הנחיה:</Caption>
-      <a href={`#/?layers=${ctx.join(",")}`} className="block bg-[var(--color-burgundy)] px-4 py-2 text-center text-sm font-medium text-white shadow-sm">
+      <a href={`#/optimal?layers=${ctx.join(",")}`} className="block bg-[var(--color-burgundy)] px-4 py-2 text-center text-sm font-medium text-white shadow-sm">
         הצג במודל האופטימלי
       </a>
       <div className="space-y-2">
@@ -558,7 +558,7 @@ function TriangleView({
           <div className="relative h-[58vh] min-h-[360px] bg-white shadow-[0_1px_8px_rgba(0,0,0,0.12)]">
             <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} />
           </div>
-          <a href={`#/?layers=${(pair ?? tri).slice(0, 2).join(",")}`} className="inline-block bg-[var(--color-burgundy)] px-4 py-2 text-sm font-medium text-white shadow-sm">
+          <a href={`#/optimal?layers=${(pair ?? tri).slice(0, 2).join(",")}`} className="inline-block bg-[var(--color-burgundy)] px-4 py-2 text-sm font-medium text-white shadow-sm">
             פתח במודל האופטימלי, עם המדידה של כל הנחיה
           </a>
         </div>
