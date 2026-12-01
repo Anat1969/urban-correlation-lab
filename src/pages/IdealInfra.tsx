@@ -8,9 +8,11 @@ import { circleLayout } from "../data/infra-visual";
 import { LAYER_COLOR } from "../data/layer-visual";
 import { IDEAS, type Idea } from "../data/ideas";
 import { LAYER_QUESTIONS } from "../data/layer-questions";
-import { OPTIMAL_OBJECTS } from "../data/optimal-model";
 import { OptimalScene } from "../scene/OptimalScene";
 import { PRINCIPLES, principleById, type Principle } from "../data/principles";
+import { DOC_LINKS, linksFor, pairQuestion, type DocLink } from "../data/doc-links";
+import { OPTIMAL_OBJECTS, ROLE } from "../data/optimal-model";
+import { KeyFigures, Rich, Slot, SLOT, SourceList } from "../components/Slots";
 import type { Term } from "../data/glossary";
 
 type Tab = "graph" | "table" | "principles" | "triangles" | "questions";
@@ -39,6 +41,7 @@ export function IdealInfra() {
   const [triIdx, setTriIdx] = useState(0);
   const [triPair, setTriPair] = useState<[string, string] | null>(null);
   const [principle, setPrinciple] = useState<string | null>(null);
+  const [showLinks, setShowLinks] = useState(true);
   const pr = principle ? principleById(principle) : undefined;
   const prMembers = new Set(pr ? pr.members.map((m) => m.layer) : []);
   const pickPrinciple = (id: string) => {
@@ -102,9 +105,13 @@ export function IdealInfra() {
       </div>
 
       {tab === "graph" && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <div className="grid gap-6 lg:grid-cols-[1.618fr_1fr]">
           <div className="space-y-1">
             <PrincipleBar active={principle} onPick={pickPrinciple} />
+            <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-[var(--gray-5)]">
+              <input type="checkbox" checked={showLinks} onChange={(ev) => setShowLinks(ev.target.checked)} className="accent-[var(--color-ink)]" />
+              <span><strong>{DOC_LINKS.length}</strong> כיווני השפעה מהמסמך. חץ רציף: הכיוון הראשי. מקווקו: השפעה שחוזרת.</span>
+            </label>
             <Caption>לחיצה על עיגול מציגה את השכבה ואת ההנחיות שלה. לחיצה על קו מציגה את השילוב בין שתי שכבות.</Caption>
             <svg viewBox="0 0 520 500" className="mx-auto w-full max-w-[600px]" role="img" aria-label="גרף ממשקים בין תשתיות">
               {pr && (
@@ -141,6 +148,44 @@ export function IdealInfra() {
                   </line>
                 );
               })}
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10z" fill="var(--color-ink)" />
+                </marker>
+              </defs>
+              {showLinks &&
+                DOC_LINKS.map((l) => {
+                  const A = pos[l.from];
+                  const B = pos[l.to];
+                  const dx = B.x - A.x;
+                  const dy = B.y - A.y;
+                  const len = Math.hypot(dx, dy);
+                  const ux = dx / len;
+                  const uy = dy / len;
+                  // שני החצים של אותו זוג נפרדים לשני צדי הקו, כי הכיוון ההפוך מהפך את הנורמל
+                  const cx = (A.x + B.x) / 2 - uy * 34;
+                  const cy = (A.y + B.y) / 2 + ux * 34;
+                  const sx = A.x + ux * 26 - uy * 6;
+                  const sy = A.y + uy * 26 + ux * 6;
+                  const ex = B.x - ux * 28 - uy * 6;
+                  const ey = B.y - uy * 28 + ux * 6;
+                  const on = ctx.length === 0 || ctx.includes(l.from) || ctx.includes(l.to);
+                  return (
+                    <path
+                      key={l.from + l.to}
+                      d={`M${sx},${sy} Q${cx},${cy} ${ex},${ey}`}
+                      fill="none"
+                      stroke="var(--color-ink)"
+                      strokeWidth={l.kind === "ראשי" ? 2.2 : 1.6}
+                      strokeDasharray={l.kind === "ראשי" ? undefined : "5 4"}
+                      markerEnd="url(#arrow)"
+                      opacity={on ? 0.9 : 0.15}
+                      aria-label={`${domainName(l.from)} אל ${domainName(l.to)}: ${l.label}`}
+                    >
+                      <title>{`${domainName(l.from)} → ${domainName(l.to)} (${l.kind}): ${l.label}`}</title>
+                    </path>
+                  );
+                })}
               {ids.map((id) => {
                 const p = pos[id];
                 const on = ctx.includes(id);
@@ -179,7 +224,7 @@ export function IdealInfra() {
       )}
 
       {tab === "principles" && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <div className="grid gap-6 lg:grid-cols-[1.618fr_1fr]">
           <div className="space-y-2 overflow-x-auto">
             <Caption>כל שורה היא עיקרון, וכל עמודה שכבה. ריבוע מלא: המקור מחייב את השכבה. ריבוע ריק: פרשנות. לחיצה על שורה פותחת את העיקרון.</Caption>
             <table className="border-collapse text-xs">
@@ -249,7 +294,7 @@ export function IdealInfra() {
       )}
 
       {tab === "table" && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <div className="grid gap-6 lg:grid-cols-[1.618fr_1fr]">
           <div className="space-y-1 overflow-x-auto">
             <Caption>לחיצה על תא מציגה את השילוב. התא הצבעוני באלכסון (השכבה מול עצמה) פותח את כל ההנחיות של השכבה.</Caption>
             <table className="border-collapse text-xs">
@@ -402,25 +447,39 @@ function EdgeLegend({ table = false }: { table?: boolean }) {
   );
 }
 
-const QAList = ({ layer }: { layer: string }) =>
-  (LAYER_QUESTIONS[layer] ?? []).length === 0 ? null : (
-    <div className="space-y-2">
-      <p className="flex items-center gap-1 font-medium">
-        שאלות לבדיקת תכנית <Help term="questions" />
-      </p>
-      {LAYER_QUESTIONS[layer].map((x) => (
-        <div key={x.q} className="space-y-0.5 border-r-2 pr-2" style={{ borderColor: LAYER_COLOR[layer] }}>
-          <p className="font-medium">{x.q}</p>
-          <p className="text-[var(--gray-5)]">
-            <span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>
-            {x.a}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
+const QAList = ({ layer }: { layer: string }) => (
+  <div className="space-y-2">
+    {(LAYER_QUESTIONS[layer] ?? []).map((x) => (
+      <div key={x.q} className="space-y-0.5 border-r-2 pr-2" style={{ borderColor: LAYER_COLOR[layer] }}>
+        <p className="font-bold">{x.q}</p>
+        <p className="text-[var(--gray-5)]">
+          <span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>
+          <Rich text={x.a} />
+        </p>
+      </div>
+    ))}
+  </div>
+);
 
-// פאנל הפרטים: המודל האופטימלי עם השכבות המודגשות, והנחיות בגוף ציווי.
+// כיוון השפעה מהמסמך: חץ ראשי או הפוך, מי משפיע על מי, ולמה
+function LinkRow({ l }: { l: DocLink }) {
+  return (
+    <li className="space-y-0.5">
+      <p className="flex flex-wrap items-center gap-1 font-medium">
+        <LayerIcon id={l.from} size={14} />
+        {domainName(l.from)}
+        <span className={`px-1 text-[11px] ${l.kind === "ראשי" ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "border border-dashed border-[var(--color-ink)]"}`}>{l.kind === "ראשי" ? "משפיעה על" : "משפיעה בחזרה על"}</span>
+        <LayerIcon id={l.to} size={14} />
+        {domainName(l.to)}
+      </p>
+      <p><strong>{l.label}.</strong> <span className="text-[var(--gray-5)]">{l.why}</span></p>
+    </li>
+  );
+}
+
+const sourcesOf = (ls: DocLink[]) => [...new Map(ls.flatMap((l) => l.sources).map((s) => [s.name, s])).values()];
+
+// פאנל הפרטים, בסדר הקבוע של האפליקציה: כותרת, תובנה, נתונים, המחשה, שאלה לתכנית, הנחיות, קשרים, מקור.
 function Panel({
   ctx,
   findEdge,
@@ -441,9 +500,9 @@ function Panel({
   if (ctx.length === 0) {
     return (
       <aside className="space-y-2 bg-[var(--gray-1)] p-4 text-sm lg:sticky lg:top-4 lg:self-start">
-        <p className="font-medium">בחרו שכבה או שילוב.</p>
-        <p className="text-[var(--gray-4)]">כאן יופיעו המודל האופטימלי, כשהשכבות שבחרתם מודגשות בו, וההנחיות לתכנון.</p>
-        <p className="text-[var(--gray-4)]">
+        <p className="font-bold">בחרו שכבה, שילוב או עיקרון.</p>
+        <p className="text-[var(--gray-5)]">הפאנל נבנה תמיד באותו סדר: תובנה, נתונים, המחשה, שאלה לתכנית, הנחיות, קשרים ומקור.</p>
+        <p className="text-[var(--gray-5)]">
           שאלה טובה להתחלה: <strong>מה הכבאות צריכה מהדרכים?</strong> לחצו על הקו שבין שתיהן.
         </p>
       </aside>
@@ -453,8 +512,10 @@ function Panel({
   const e = b ? findEdge(a, b) : undefined;
   const list = b ? ideasFor(a, b) : ideasFor(a);
   const neighbors = !b ? DOMAINS.map((d) => d.id).filter((id) => id !== a && findEdge(a, id)) : [];
+  const links = b ? linksFor(a, b) : linksFor(a);
+  const pq = b ? pairQuestion(a, b) : undefined;
   return (
-    <aside className="space-y-3 bg-white p-4 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.1)] lg:sticky lg:top-4 lg:self-start" aria-live="polite" style={{ borderRight: `4px solid ${LAYER_COLOR[a]}` }}>
+    <aside className="space-y-3 bg-white p-4 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.1)] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto" aria-live="polite" style={{ borderRight: `4px solid ${LAYER_COLOR[a]}` }}>
       <div className="flex items-start justify-between gap-2">
         <h2 className="flex flex-wrap items-center gap-1.5 text-lg font-bold">
           <LayerIcon id={a} size={22} />
@@ -471,57 +532,71 @@ function Panel({
           נקה בחירה
         </button>
       </div>
-      {b && (
-        <p className="flex flex-wrap items-center gap-1">
-          <span className="insight">{kindLabel(e)}.</span>
-          {e && <Help term={e.declaredBy === "שניהם" ? "mutual" : "oneSided"} />}
-          {e?.declaredBy === "אחד" && <span className="text-[var(--gray-5)]">כדאי לוודא שהצד השני יודע על התלות.</span>}
-        </p>
-      )}
-      <div className="h-[220px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
-        <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
-      </div>
-      <Caption>הכפתור פותח את המודל המלא, עם המדידה של כל הנחיה:</Caption>
-      <a href={`#/optimal?layers=${ctx.join(",")}`} className="block bg-[var(--color-burgundy)] px-4 py-2 text-center text-sm font-medium text-white shadow-sm">
-        הצג במודל האופטימלי
-      </a>
-      <div className="space-y-2">
-        <p className="flex items-center gap-1 font-medium">
-          הנחיות ({list.length}) <Help term="guideline" />
-        </p>
+      <p className="flex flex-wrap items-center gap-1 text-base">
+        {b ? (
+          <>
+            <span className="insight">{kindLabel(e)}.</span>
+            {e && <Help term={e.declaredBy === "שניהם" ? "mutual" : "oneSided"} />}
+            {e?.declaredBy === "אחד" && <strong>כדאי לוודא שהצד השני יודע על התלות.</strong>}
+          </>
+        ) : (
+          <span className="insight">{ROLE[a]}</span>
+        )}
+      </p>
+      <KeyFigures
+        items={[
+          { label: "הנחיות", value: list.length },
+          b ? { label: "סוג הממשק", value: !e ? "אין" : e.declaredBy === "שניהם" ? "הדדי" : "חד-צדדי" } : { label: "ממשקים", value: neighbors.length },
+          { label: "כיווני השפעה", value: links.length },
+        ]}
+      />
+      <Slot title={SLOT.visual}>
+        <div className="h-[200px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
+          <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
+        </div>
+        <a href={`#/optimal?layers=${ctx.join(",")}`} className="block bg-[var(--color-burgundy)] px-4 py-2 text-center text-sm font-medium text-white shadow-sm">
+          הצג במודל האופטימלי, עם המדידה של כל הנחיה
+        </a>
+      </Slot>
+      <Slot title={SLOT.question} extra={<Help term="questions" />}>
+        {b ? pq ? <p className="font-bold">{pq}</p> : <p className="text-[var(--gray-4)]">אין עדיין שאלה מנוסחת לצירוף הזה.</p> : <QAList layer={a} />}
+      </Slot>
+      <Slot title={`${SLOT.guidelines} (${list.length})`} extra={<Help term="guideline" />}>
         {list.length === 0 && <p className="text-[var(--gray-4)]">אין עדיין הנחיה מנוסחת לשילוב הזה.</p>}
         {list.map((i) => (
           <IdeaCard key={i.id} idea={i} focus={b ? undefined : a} />
         ))}
-      </div>
-      {!b && <QAList layer={a} />}
-      {neighbors.length > 0 && (
-        <div className="space-y-1">
-          <p className="font-medium">מחוברת אל {neighbors.length} שכבות</p>
-          <Caption>לחיצה על שכבה מציגה את השילוב איתה.</Caption>
-          <div className="flex flex-wrap gap-1">
-            {neighbors.map((n) => (
-              <button key={n} type="button" onClick={() => onPickPair(a, n)} className="flex items-center gap-1 bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">
-                <LayerIcon id={n} size={14} />
-                {domainName(n)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {b && (
-        <div className="space-y-1">
-          <Caption>או פתחו אחת מהשכבות לבד:</Caption>
+      </Slot>
+      <Slot title={SLOT.links}>
+        {links.length > 0 && <ul className="space-y-2">{links.map((l) => <LinkRow key={l.from + l.to} l={l} />)}</ul>}
+        {neighbors.length > 0 && (
+          <>
+            <p className="text-xs text-[var(--gray-5)]">מחוברת אל <strong>{neighbors.length}</strong> שכבות. לחיצה מציגה את השילוב:</p>
+            <div className="flex flex-wrap gap-1">
+              {neighbors.map((n) => (
+                <button key={n} type="button" onClick={() => onPickPair(a, n)} className="flex items-center gap-1 bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">
+                  <LayerIcon id={n} size={14} />
+                  {domainName(n)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {b && (
           <div className="flex flex-wrap gap-1">
             {[a, b].map((n) => (
               <button key={n} type="button" onClick={() => onPickLayer(n)} className="flex items-center gap-1 bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">
                 <LayerIcon id={n} size={14} />
-                {domainName(n)}
+                {domainName(n)} לבד
               </button>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </Slot>
+      <Slot title={SLOT.source}>
+        <p className="text-xs text-[var(--gray-5)]"><strong>ממשקים:</strong> הצהרות התחומים (docs/02), זרע מחקר ולא תקן. <strong>הנחיות:</strong> הצעות תכנון לאימות בשטח.</p>
+        {links.length > 0 && <SourceList sources={sourcesOf(links)} />}
+      </Slot>
     </aside>
   );
 }
@@ -529,17 +604,20 @@ function Panel({
 function IdeaCard({ idea, focus }: { idea: Idea; focus?: string }) {
   const other = focus ? (idea.layers[0] === focus ? idea.layers[1] : idea.layers[0]) : null;
   return (
-    <div className="space-y-1 bg-[var(--gray-1)] p-2">
-      {other && (
-        <p className="flex items-center gap-1 text-xs text-[var(--gray-4)]">
-          <LayerIcon id={other} size={13} />
-          עם {domainName(other)}
-        </p>
-      )}
-      <p className="font-medium">{idea.directive}</p>
-      <p className="text-xs text-[var(--gray-5)]">למה: {idea.rationale}</p>
-      <p className="text-xs">לאימות בשטח: {idea.verify}</p>
-    </div>
+    <details className="group bg-[var(--gray-1)] p-2">
+      <summary className="cursor-pointer list-none space-y-0.5">
+        {other && (
+          <span className="flex items-center gap-1 text-xs text-[var(--gray-4)]">
+            <LayerIcon id={other} size={13} />
+            עם {domainName(other)}
+          </span>
+        )}
+        <span className="block font-bold"><Rich text={idea.directive} /></span>
+        <span className="block text-[11px] text-[var(--gray-4)] group-open:hidden">למה, ומה בודקים בשטח</span>
+      </summary>
+      <p className="pt-1 text-xs text-[var(--gray-5)]">למה: <Rich text={idea.rationale} /></p>
+      <p className="text-xs">לאימות בשטח: <Rich text={idea.verify} /></p>
+    </details>
   );
 }
 
@@ -697,23 +775,39 @@ function PrincipleBar({ active, onPick }: { active: string | null; onPick: (id: 
 function PrincipleCard({ p, onClose }: { p: Principle; onClose: () => void }) {
   const layers = useMemo(() => new Set(p.members.map((m) => m.layer)), [p]);
   const none = useMemo(() => new Set<string>(), []);
+  const ok = p.sources.filter((x) => x.verdict === "אומת").length;
+  const shown = p.members.length > 10 ? p.members.filter((m) => m.layer === p.lead) : p.members;
   return (
-    <aside className="space-y-3 bg-white p-4 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.1)] lg:sticky lg:top-4 lg:self-start" aria-live="polite" style={{ borderRight: "4px solid var(--color-burgundy)" }}>
+    <aside className="space-y-3 bg-white p-4 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.1)] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto" aria-live="polite" style={{ borderRight: "4px solid var(--color-burgundy)" }}>
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-lg font-bold">
           {p.name} <span className="text-sm font-normal text-[var(--gray-4)]">{p.short}</span>
         </h2>
         <button type="button" onClick={onClose} className="bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">נקה בחירה</button>
       </div>
-      <p><span className="insight">{p.insight}.</span></p>
-      <p className="text-[var(--gray-5)]">{p.what}</p>
-      <div className="h-[200px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
-        <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={layers} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
-      </div>
-      <div className="space-y-1">
-        <p className="font-medium">מחייב לתאם {p.members.length} שכבות</p>
+      <p className="text-base"><span className="insight">{p.insight}.</span></p>
+      <p className="text-[var(--gray-5)]"><Rich text={p.what} /></p>
+      <KeyFigures
+        items={[
+          { label: "שכבות", value: p.members.length },
+          { label: "מקורות שאומתו", value: `${ok}/${p.sources.length}`, tone: ok === p.sources.length ? "ok" : "warn" },
+          { label: "פרשנות", value: p.members.filter((m) => m.basis === "פרשנות").length },
+        ]}
+      />
+      <Slot title={SLOT.visual}>
+        <div className="h-[200px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
+          <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={layers} activeObjects={none} view="iso" onPick={() => undefined} labels={false} />
+        </div>
+      </Slot>
+      <Slot title={SLOT.question} extra={<Help term="questions" />}>
+        <div className="space-y-0.5 border-r-2 border-[var(--color-burgundy)] pr-2">
+          <p className="font-bold">{p.question}</p>
+          <p className="text-[var(--gray-5)]"><span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span><Rich text={p.answer} /></p>
+        </div>
+      </Slot>
+      <Slot title={`${SLOT.guidelines}: מה כל שכבה עושה`}>
         <ul className="space-y-1">
-          {(p.members.length > 10 ? p.members.filter((m) => m.layer === p.lead) : p.members).map((m) => (
+          {shown.map((m) => (
             <li key={m.layer} className="flex items-start gap-1.5">
               <LayerIcon id={m.layer} size={15} className="mt-0.5" />
               <span>
@@ -725,15 +819,11 @@ function PrincipleCard({ p, onClose }: { p: Principle; onClose: () => void }) {
             </li>
           ))}
         </ul>
-        {p.members.length > 10 && <p className="text-[var(--gray-5)]">וכל 15 השכבות האחרות: עלות מחזור חיים ותכנון תחזוקה כבר באפיון.</p>}
-      </div>
-      <div className="space-y-0.5 border-r-2 border-[var(--color-burgundy)] pr-2">
-        <p className="font-medium">{p.question}</p>
-        <p className="text-[var(--gray-5)]"><span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>{p.answer}</p>
-      </div>
-      <p className="flex flex-wrap items-center gap-1 text-xs text-[var(--gray-4)]">
-        מקור: {p.source}. {p.sourceStatus} <Help term="sourceUnverified" />
-      </p>
+        {p.members.length > 10 && <p className="text-[var(--gray-5)]">וכל <strong>15</strong> השכבות האחרות: עלות מחזור חיים ותכנון תחזוקה כבר באפיון.</p>}
+      </Slot>
+      <Slot title={SLOT.source} extra={<Help term="sourceUnverified" />}>
+        <SourceList sources={p.sources} />
+      </Slot>
     </aside>
   );
 }

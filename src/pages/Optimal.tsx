@@ -9,6 +9,8 @@ import { SectionView } from "../scene/SectionView";
 import { LayerIcon } from "../components/LayerIcon";
 import { Help } from "../components/Help";
 import { Caption, Intro } from "../components/Explain";
+import { KeyFigures, Rich, Slot, SLOT } from "../components/Slots";
+import { linksFor, pairQuestion } from "../data/doc-links";
 import { LAYER_QUESTIONS } from "../data/layer-questions";
 import type { Term } from "../data/glossary";
 
@@ -238,50 +240,53 @@ export function Optimal() {
                   נקה בחירה
                 </button>
               </div>
-              <p><span className="insight">{ROLE[layer]}</span></p>
-              {NON_SPATIAL[layer] && <p className="text-[var(--gray-4)]">{NON_SPATIAL[layer]}</p>}
+              <p className="text-base"><span className="insight">{ROLE[layer]}</span></p>
+              {NON_SPATIAL[layer] && <p className="text-[var(--gray-5)]">{NON_SPATIAL[layer]}</p>}
+              <KeyFigures
+                items={[
+                  { label: "רכיבים במודל", value: layerObjects.length },
+                  { label: "הנחיות", value: layerChecks.length },
+                  { label: "מתקיימות", value: `${layerChecks.filter((c) => c.ok).length}/${layerChecks.filter((c) => c.ok !== null).length}`, tone: layerChecks.every((c) => c.ok !== false) ? "ok" : "warn" },
+                ]}
+              />
 
-              {!pair && (LAYER_QUESTIONS[layer] ?? []).length > 0 && (
-                <div className="space-y-2">
-                  <p className="flex items-center gap-1 font-medium">שאלות לבדיקת תכנית <Help term="questions" /></p>
-                  {LAYER_QUESTIONS[layer].map((x) => (
-                    <div key={x.q} className="space-y-0.5 border-r-2 pr-2" style={{ borderColor: LAYER_COLOR[layer] }}>
-                      <p className="font-medium">{x.q}</p>
-                      <p className="text-[var(--gray-5)]"><span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>{x.a}</p>
-                    </div>
+              <Slot title={`${SLOT.visual}: רכיבים במודל`}>
+                {uniqueObjects.length === 0 && <p className="text-[var(--gray-4)]">לשכבה אין רכיב במרחב.</p>}
+                <div className="flex flex-wrap gap-1">
+                  {uniqueObjects.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      aria-pressed={objId === o.id}
+                      onClick={() => { setObjId(objId === o.id ? null : o.id); setRule(null); }}
+                      className={`px-2 py-1 text-xs shadow-sm ${objId === o.id ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+                    >
+                      {o.label}
+                    </button>
                   ))}
                 </div>
-              )}
+                {selectedObj && (
+                  <p className="border-r-2 border-[var(--color-ink)] pr-2">
+                    נבחר: <strong>{selectedObj.label}</strong>
+                    {selectedObj.underground && <span className="text-[var(--gray-4)]"> (מתחת לקרקע)</span>}
+                  </p>
+                )}
+              </Slot>
 
-              {selectedObj && (
-                <p className="border-r-2 border-[var(--color-ink)] pr-2">
-                  נבחר: <strong>{selectedObj.label}</strong>
-                  {selectedObj.underground && <span className="text-[var(--gray-4)]"> (מתחת לקרקע)</span>}
-                </p>
-              )}
+              <Slot title={SLOT.question} extra={<Help term="questions" />}>
+                {pair ? (
+                  pairQuestion(layer, pair) ? <p className="font-bold">{pairQuestion(layer, pair)}</p> : <p className="text-[var(--gray-4)]">אין עדיין שאלה מנוסחת לצירוף הזה.</p>
+                ) : (
+                  (LAYER_QUESTIONS[layer] ?? []).map((x) => (
+                    <div key={x.q} className="space-y-0.5 border-r-2 pr-2" style={{ borderColor: LAYER_COLOR[layer] }}>
+                      <p className="font-bold">{x.q}</p>
+                      <p className="text-[var(--gray-5)]"><span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span><Rich text={x.a} /></p>
+                    </div>
+                  ))
+                )}
+              </Slot>
 
-              {uniqueObjects.length > 0 && (
-                <div className="space-y-1">
-                  <p className="font-medium">במודל</p>
-                  <Caption>לחיצה על רכיב מבליטה רק אותו.</Caption>
-                  <div className="flex flex-wrap gap-1">
-                    {uniqueObjects.map((o) => (
-                      <button
-                        key={o.id}
-                        type="button"
-                        aria-pressed={objId === o.id}
-                        onClick={() => { setObjId(objId === o.id ? null : o.id); setRule(null); }}
-                        className={`px-2 py-1 text-xs shadow-sm ${objId === o.id ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <p className="flex items-center gap-1 font-medium">הנחיות ({layerChecks.length}) <Help term="guideline" /></p>
+              <Slot title={`${SLOT.guidelines} (${layerChecks.length})`} extra={<Help term="guideline" />}>
                 <Caption>לחיצה על הנחיה מבליטה במודל את הרכיבים שלה ומראה מה נמדד מול היעד.</Caption>
                 {layerChecks.length === 0 && <p className="text-[var(--gray-4)]">אין הנחיה מנוסחת לשילוב הזה.</p>}
                 {layerChecks.map((c) => {
@@ -290,51 +295,56 @@ export function Optimal() {
                   const on = rule === c.ideaId;
                   return (
                     <div key={c.ideaId} className={`shadow-sm transition ${on ? "bg-[var(--color-insight)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}>
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => { setRule(on ? null : c.ideaId); setObjId(null); }}
-                      className="block w-full space-y-1 p-2 text-right"
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1 text-xs text-[var(--gray-4)]"><LayerIcon id={other} size={14} />עם {domainName(other)}</span>
-                        <Status c={c} />
-                      </span>
-                      <span className="block font-medium">{idea.directive}</span>
-                    </button>
-                    {on && (
-                      <div className="space-y-1 px-2 pb-2 text-xs">
-                        <p>במודל: <strong>{c.measured}</strong></p>
-                        <p className="flex flex-wrap items-center gap-1 text-[var(--gray-5)]">יעד: {c.threshold} ({c.basis}) <Help term={c.basis === "מקור" ? "basisSource" : c.basis === "הנחה" ? "basisAssumption" : "nonSpatial"} /></p>
-                        <p className="text-[var(--gray-5)]">למה: {idea.rationale}</p>
-                        <p>לאימות בשטח: {idea.verify}</p>
-                      </div>
-                    )}
+                      <button type="button" aria-pressed={on} onClick={() => { setRule(on ? null : c.ideaId); setObjId(null); }} className="block w-full space-y-1 p-2 text-right">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1 text-xs text-[var(--gray-4)]"><LayerIcon id={other} size={14} />עם {domainName(other)}</span>
+                          <Status c={c} />
+                        </span>
+                        <span className="block font-bold"><Rich text={idea.directive} /></span>
+                      </button>
+                      {on && (
+                        <div className="space-y-1 px-2 pb-2 text-xs">
+                          <p>במודל: <strong>{c.measured}</strong></p>
+                          <p className="flex flex-wrap items-center gap-1 text-[var(--gray-5)]">יעד: <strong>{c.threshold}</strong> ({c.basis}) <Help term={c.basis === "מקור" ? "basisSource" : c.basis === "הנחה" ? "basisAssumption" : "nonSpatial"} /></p>
+                          <p className="text-[var(--gray-5)]">למה: <Rich text={idea.rationale} /></p>
+                          <p>לאימות בשטח: <Rich text={idea.verify} /></p>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
-              </div>
+              </Slot>
 
-              {partners.length > 0 && (
-                <div className="space-y-1">
-                  <p className="font-medium">מחוברת אל</p>
-                  <Caption>לחיצה על שכבה מחוברת מציגה את שתיהן יחד ואת ההנחיות המשותפות.</Caption>
-                  <div className="flex flex-wrap gap-1">
-                    {partners.map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        aria-pressed={pair === p}
-                        onClick={() => { setPair(pair === p ? null : p); setRule(null); setObjId(null); }}
-                        className={`flex items-center gap-1.5 px-2 py-1 text-xs shadow-sm ${pair === p ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
-                      >
-                        <LayerIcon id={p} size={14} onDark={pair === p} />
-                        {domainName(p)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <Slot title={SLOT.links}>
+                {linksFor(layer, pair ?? undefined).map((l) => (
+                  <p key={l.from + l.to} className="text-xs">
+                    <strong>{domainName(l.from)}</strong> {l.kind === "ראשי" ? "משפיעה על" : "משפיעה בחזרה על"} <strong>{domainName(l.to)}</strong>: {l.label}.
+                  </p>
+                ))}
+                {partners.length > 0 && (
+                  <>
+                    <Caption>לחיצה על שכבה מחוברת מציגה את שתיהן יחד ואת ההנחיות המשותפות.</Caption>
+                    <div className="flex flex-wrap gap-1">
+                      {partners.map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          aria-pressed={pair === p}
+                          onClick={() => { setPair(pair === p ? null : p); setRule(null); setObjId(null); }}
+                          className={`flex items-center gap-1.5 px-2 py-1 text-xs shadow-sm ${pair === p ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+                        >
+                          <LayerIcon id={p} size={14} onDark={pair === p} />
+                          {domainName(p)}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </Slot>
+
+              <Slot title={SLOT.source}>
+                <p className="text-xs text-[var(--gray-5)]"><strong>מידות ומרחקים:</strong> הנחה לכיול מול יועצים, אלא אם כתוב "מקור". <strong>הבדיקה:</strong> חישוב על הגיאומטריה של המודל, לא אישור הנדסי.</p>
+              </Slot>
             </div>
           )}
         </aside>

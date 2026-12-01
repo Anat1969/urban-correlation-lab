@@ -117,7 +117,11 @@ try {
     // שכבת העקרונות המנחים
     await page.getByRole("button", { name: /^נגישות/ }).click();
     check(`עיקרון מנחה מסמן מסגרת על הגרף (${width}px)`, (await page.locator('polygon[aria-label="מסגרת: נגישות"]').count()) === 1);
-    check(`כרטיס העיקרון: 7 שכבות ומקור לא מאומת (${width}px)`, (await page.getByText("מחייב לתאם 7 שכבות").count()) === 1 && (await page.getByText("לא אומת מול הנוסח").count()) >= 1);
+    const figs = (await page.locator('aside dl[aria-label="נתונים"]').first().textContent()) ?? "";
+    check(`כרטיס העיקרון: 7 שכבות ומעמד אימות למקור (${width}px)`, figs.includes("7") && (await page.locator("aside").getByText("אומת", { exact: true }).count()) >= 1);
+    const slots = await page.locator("aside h3").allTextContents();
+    check(`סדר קבוע בפאנל: המחשה, שאלה, הנחיות, מקור (${width}px)`, ["המחשה", "שאלה לתכנית", "הנחיות", "מקור ורמת ידע"].every((t, i, arr) => { const k = slots.findIndex((x) => x.startsWith(t)); return k >= 0 && (i === 0 || k > slots.findIndex((x) => x.startsWith(arr[i - 1]))); }), slots.join(" | "));
+    check(`חיצי כיוון השפעה על הגרף (${width}px)`, (await page.locator('svg path[aria-label*=" אל "]').count()) >= 5);
     await page.getByRole("tab", { name: "עקרונות מנחים" }).click();
     await page.getByRole("button", { name: /ניהול מחזור חיים/ }).first().click();
     check(`מטריצת העקרונות פותחת עיקרון (${width}px)`, (await page.locator("aside h2", { hasText: "ניהול מחזור חיים" }).count()) === 1);
