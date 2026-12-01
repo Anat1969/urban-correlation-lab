@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:aoa": "node scripts/check-aoa.mjs",
     "lint": "eslint .",
     "e2e": "node tests/e2e.mjs"
   },
