@@ -496,6 +496,11 @@ export function OptimalScene({
     for (const [id, e] of a.entries) {
       const on = activeObjects.size > 0 ? activeObjects.has(id) : activeLayers.has(e.layer);
       e.target = !any ? 1 : on ? 1 : 0.1;
+      // רכיב שקוף לא מטיל צל: בלי זה, הבניין הדהוי משאיר מלבן כהה על הקרקע
+      e.obj.traverse((c) => {
+        if (c.userData.castShadow0 === undefined) c.userData.castShadow0 = c.castShadow;
+        c.castShadow = c.userData.castShadow0 && e.target > 0.5;
+      });
       e.glow = any && on ? 0.35 : 0;
       for (const m of e.mats) if (any && on) m.emissive.set(LAYER_COLOR[e.layer]);
       if (any && on && e.underground) undergroundActive = true;
