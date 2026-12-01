@@ -69,6 +69,14 @@ try {
     check(`אין שגיאות דפדפן (${width}px)`, errors.length === 0, errors.join(" | "));
     await page.close();
   }
+  // הגדלת תצוגה של Windows (125%): הקנבס לא גדל בלולאה
+  const hi = await browser.newPage({ viewport: { width: 1536, height: 760 }, deviceScaleFactor: 1.25 });
+  await hi.goto(`${BASE}/#/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await hi.waitForTimeout(1500);
+  const cb = await hi.locator("canvas").boundingBox();
+  const hs = await hi.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check("קנבס יציב בהגדלת תצוגה 125%", !!cb && cb.width < 1536 && hs === 0, `width=${cb?.width} overflow=${hs}`);
+  await hi.close();
 } finally {
   await browser.close();
 }

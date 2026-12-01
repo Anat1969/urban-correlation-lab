@@ -59,6 +59,8 @@ export function OptimalScene({
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // הקנבס נמתח לגודל המיכל. בלי זה, בהגדלת תצוגה מעל 100% הקנבס גדל בלולאה בלי סוף.
+    Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%" });
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#ffffff");
@@ -225,5 +227,5 @@ export function OptimalScene({
     a.controls.update();
   }, [view]);
 
-  return <div ref={mount} className="h-full w-full" role="img" aria-label="מודל תלת-ממדי של המצב האופטימלי: בניין, חצר ורחוב, עם 16 התשתיות" />;
+  return <div ref={mount} className="h-full w-full overflow-hidden" role="img" aria-label="מודל תלת-ממדי של המצב האופטימלי: בניין, חצר ורחוב, עם 16 התשתיות" />;
 }
