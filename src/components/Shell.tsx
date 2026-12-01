@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Route } from "../routes";
+import { AppIcon } from "./LayerIcon";
 
 // הדוגמאות (נאות ספיר, מודל 1887, החלטות) יצאו מהניווט: המיקוד הוא המודל האופטימלי.
 const NAV: { route: Route; label: string }[] = [
@@ -11,7 +12,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   return (
     <div className="min-h-screen">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] px-4 py-3 md:px-8">
-        <a href="#/" className="text-lg font-bold text-[var(--color-burgundy)]">
+        <a href="#/" className="flex items-center gap-2 text-lg font-bold text-[var(--color-burgundy)]">
+          <AppIcon size={30} />
           תשתיות בקורלציה
         </a>
         <nav aria-label="ניווט ראשי" className="flex flex-wrap gap-2">
@@ -31,7 +33,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           ))}
         </nav>
       </header>
-      <main className={`mx-auto px-4 py-4 md:px-8 ${route === "home" ? "max-w-[1600px]" : "max-w-6xl"}`}>{children}</main>
+      <main className={`mx-auto px-4 py-4 md:px-8 ${route === "home" || route === "ideal" ? "max-w-[1600px]" : "max-w-6xl"}`}>{children}</main>
     </div>
   );
 }

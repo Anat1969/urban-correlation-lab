@@ -1,208 +1,168 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { BackButton } from "../components/Shell";
-import { Button, QA } from "../components/ui";
-import { DOMAINS, buildEdges, domainName, narrate, triangles, type Edge } from "../data/infra";
-import { CATEGORY_COLOR, CATEGORY_LABEL, DOMAIN_CATEGORY, circleLayout } from "../data/infra-visual";
+import { LayerIcon } from "../components/LayerIcon";
+import { Help } from "../components/Help";
+import { Caption, Intro } from "../components/Explain";
+import { DOMAINS, buildEdges, domainName, triangles, type Edge } from "../data/infra";
+import { circleLayout } from "../data/infra-visual";
+import { LAYER_COLOR } from "../data/layer-visual";
 import { IDEAS, type Idea } from "../data/ideas";
+import { LAYER_QUESTIONS } from "../data/layer-questions";
+import { OPTIMAL_OBJECTS } from "../data/optimal-model";
+import { OptimalScene } from "../scene/OptimalScene";
+import type { Term } from "../data/glossary";
 
 type Tab = "graph" | "table" | "triangles" | "questions";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "graph", label: "גרף" },
-  { id: "table", label: "טבלה" },
-  { id: "triangles", label: "שלשות" },
-  { id: "questions", label: "שאלות לבדיקה" },
+const TABS: { id: Tab; label: string; term: Term; caption: string }[] = [
+  { id: "graph", label: "גרף", term: "graph", caption: "כל השכבות על מעגל אחד, והקווים ביניהן" },
+  { id: "table", label: "טבלה", term: "table", caption: "כל שילוב בתא משלו, והאלכסון לכל שכבה לבד" },
+  { id: "triangles", label: "שלשות", term: "triangle", caption: "שלוש שכבות שתלויות זו בזו, על כל המסך" },
+  { id: "questions", label: "שאלות לבדיקה", term: "questions", caption: "לכל שכבה: מה לשאול ומה התשובה המוצעת" },
 ];
 
-// מצב אידיאלי של התשתיות. הפרטים מופיעים ליד הטבלה או הגרף, לא מתחתם.
+const key2 = (a: string, b: string) => [a, b].sort().join("|");
+const ideasFor = (a: string, b?: string): Idea[] =>
+  IDEAS.filter((i) => (b ? key2(i.layers[0], i.layers[1]) === key2(a, b) : i.layers.includes(a)));
+const kindLabel = (e?: Edge) => (!e ? "אין ממשק מוצהר" : e.declaredBy === "שניהם" ? "ממשק הדדי" : "ממשק חד-צדדי");
+
+// הקשרים בין התשתיות: מי תלוי במי, ומה ההנחיה לכל שילוב.
 export function IdealInfra() {
   const edges = useMemo(() => buildEdges(), []);
   const tris = useMemo(() => triangles(edges), [edges]);
   const ids = DOMAINS.map((d) => d.id);
-  const pos = useMemo(() => circleLayout(ids, 190, 250, 250), [ids]);
+  const pos = useMemo(() => circleLayout(ids, 200, 260, 250), [ids]);
   const [tab, setTab] = useState<Tab>("graph");
-  const [sel, setSel] = useState<[string, string] | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
-  const [triIdx, setTriIdx] = useState<number | null>(null);
-  const [ideaIdx, setIdeaIdx] = useState(0);
+  const [sel, setSel] = useState<[string, string] | null>(null);
+  const [triIdx, setTriIdx] = useState(0);
+  const [triPair, setTriPair] = useState<[string, string] | null>(null);
 
-  const findEdge = (a: string, b: string): Edge | undefined =>
-    edges.find((e) => [e.a, e.b].sort().join("|") === [a, b].sort().join("|"));
-  const selEdge = sel ? findEdge(sel[0], sel[1]) : undefined;
-  const activeTri = triIdx !== null ? tris[triIdx] : null;
-  const ideaCount = (a: string, b: string) =>
-    IDEAS.filter((i) => [i.layers[0], i.layers[1]].sort().join("|") === [a, b].sort().join("|")).length;
-
-  const cellMark = (a: string, b: string) => {
-    if (a === b) return "";
-    const e = findEdge(a, b);
-    if (!e) return "";
-    return e.declaredBy === "שניהם" ? "הדדי" : "חד";
+  const findEdge = (a: string, b: string) => edges.find((e) => key2(e.a, e.b) === key2(a, b));
+  const pickLayer = (id: string) => {
+    setFocus(focus === id && !sel ? null : id);
+    setSel(null);
   };
-  const isEdgeOn = (e: Edge) =>
-    (activeTri && activeTri.includes(e.a) && activeTri.includes(e.b)) ||
-    (sel !== null && [e.a, e.b].sort().join("|") === [...sel].sort().join("|"));
-
-  const ctxLayers: string[] = activeTri ? [...activeTri] : sel ? [sel[0], sel[1]] : focus ? [focus] : [];
-  // הנחיות לפי ההקשר: תשתית אחת, שילוב, או שלשה (כל זוג בתוכה)
-  const ctxIdeas: Idea[] = IDEAS.filter((i) =>
-    ctxLayers.length === 1 ? i.layers.includes(ctxLayers[0]) : i.layers.every((l) => ctxLayers.includes(l)),
-  );
-  const shownIdea: Idea | undefined = ctxIdeas[Math.min(ideaIdx, Math.max(ctxIdeas.length - 1, 0))];
-  const focusNeighbors = focus
-    ? edges
-        .filter((e) => e.a === focus || e.b === focus)
-        .map((e) => ({ other: e.a === focus ? e.b : e.a, declaredBy: e.declaredBy }))
-    : [];
-
-  const panel = (
-    <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-live="polite" aria-label="פרטים">
-      {ctxLayers.length > 0 && (
-        <a
-          href={`#/?layers=${ctxLayers.slice(0, 2).join(",")}`}
-          className="block bg-[var(--color-burgundy)] px-4 py-3 text-center text-sm font-medium text-white shadow-sm"
-        >
-          הצג במודל האופטימלי: {ctxLayers.slice(0, 2).map(domainName).join(" ו")}
-        </a>
-      )}
-      {focus && !activeTri && !sel ? (
-        <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[focus]]}` }}>
-          <h2 className="font-medium">{domainName(focus)}</h2>
-          <QA question="שאלות לבדיקה" answer={DOMAINS.find((d) => d.id === focus)!.checks.join(", ")} />
-          <div className="space-y-1">
-            <p className="font-medium">מחוברת ל-{focusNeighbors.length} תשתיות</p>
-            <ul className="space-y-1">
-              {focusNeighbors.map((n) => (
-                <li key={n.other}>
-                  <button className="underline" onClick={() => { setSel([focus, n.other]); setFocus(null); }}>
-                    {domainName(n.other)}
-                  </button>{" "}
-                  <span className="text-xs text-[var(--gray-4)]">({n.declaredBy === "שניהם" ? "הדדי" : "חד-צדדי"})</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <IdeaTabs ideas={ctxIdeas} index={ideaIdx} onPick={setIdeaIdx} shown={shownIdea} />
-        </div>
-      ) : activeTri ? (
-        <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm">
-          <h2 className="font-medium">שלשה</h2>
-          <p><span className="insight">{narrate(activeTri, edges)}</span></p>
-          <IdeaTabs ideas={ctxIdeas} index={ideaIdx} onPick={setIdeaIdx} shown={shownIdea} />
-          {activeTri.map((id) => (
-            <QA key={id} question={domainName(id)} answer={DOMAINS.find((d) => d.id === id)!.checks.join(", ")} />
-          ))}
-        </div>
-      ) : sel ? (
-        <div className="rise space-y-3 border border-[var(--gray-2)] p-4 text-sm">
-          <h2 className="font-medium">{domainName(sel[0])} ו{domainName(sel[1])}</h2>
-          {selEdge ? (
-            <>
-              <p><span className="insight">{selEdge.declaredBy === "שניהם" ? "ממשק הדדי: שני התחומים מצהירים עליו." : "ממשק חד-צדדי: רק אחד מהתחומים מצהיר עליו."}</span></p>
-              <p className="text-[var(--gray-4)]">{narrate([sel[0], sel[1]], edges)}</p>
-              <IdeaTabs ideas={ctxIdeas} index={ideaIdx} onPick={setIdeaIdx} shown={shownIdea} />
-              {sel.map((id) => (
-                <QA key={id} question={`שאלות לבדיקה: ${domainName(id)}`} answer={DOMAINS.find((d) => d.id === id)!.checks.join(", ")} />
-              ))}
-              <Button variant="secondary" onClick={() => setSel(null)}>סגור</Button>
-            </>
-          ) : (
-            <p>אין ממשק מוצהר בין שני התחומים.</p>
-          )}
-        </div>
-      ) : (
-        <div className="border border-[var(--gray-2)] p-4 text-sm text-[var(--gray-4)]">
-          לחצו על תשתית בגרף כדי לראות את הרעיונות שלה, או על תא בטבלה לשילוב אחד.
-        </div>
-      )}
-    </aside>
-  );
+  const pickPair = (a: string, b: string) => {
+    setSel([a, b]);
+    setFocus(null);
+  };
+  const clear = () => {
+    setFocus(null);
+    setSel(null);
+  };
+  const ctx: string[] = sel ? [...sel] : focus ? [focus] : [];
+  const tri = tris[triIdx];
 
   return (
-    <section className="space-y-6">
-      <BackButton />
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold">מצב אידיאלי של התשתיות</h1>
-        <p className="text-sm text-[var(--gray-4)]">
-          <span className="insight">כל שילוב מוצג כפי שהוצהר במסמך. לא כללי אצבע מאומתים.</span> מקור: docs/02 (זרע מחקר).
+    <section className="space-y-4">
+      <header className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-bold">הקשרים בין התשתיות</h1>
+          <BackButton />
+        </div>
+        <p className="text-sm">
+          <span className="insight">כל תשתית תלויה באחרות, וחלק מהתלויות מוצהרות רק מצד אחד.</span> מקור: docs/02, זרע מחקר ולא תקן.
         </p>
-        <div className="flex flex-wrap gap-3 text-xs" aria-label="מקרא צבעים">
-          {(Object.keys(CATEGORY_LABEL) as (keyof typeof CATEGORY_LABEL)[]).map((c) => (
-            <span key={c} className="flex items-center gap-1">
-              <span className="inline-block h-2 w-4" style={{ background: CATEGORY_COLOR[c] }} aria-hidden="true" />
-              {CATEGORY_LABEL[c]}
+      </header>
+      <Intro
+        see={<><strong>16 שכבות</strong> והממשקים ביניהן, כפי שכל תחום הצהיר. ממשק הדדי <Help term="mutual" /> וחד-צדדי <Help term="oneSided" /></>}
+        doIt={<>בחרו תצוגה, ואז <strong>שכבה</strong> או <strong>שילוב</strong>. ההנחיות יופיעו ליד המודל האופטימלי, שבו השכבות מודגשות.</>}
+        learn={<>איפה צריך <strong>תיאום</strong> בין תחומים, ואיפה רק צד אחד יודע שהוא משפיע.</>}
+      />
+
+      <div className="space-y-1">
+        <Caption>בחרו תצוגה:</Caption>
+        <div role="tablist" aria-label="תצוגות" className="flex flex-wrap gap-2">
+          {TABS.map((t) => (
+            <span key={t.id} className="flex items-center gap-1">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
+                title={t.caption}
+                onClick={() => setTab(t.id)}
+                className={`px-4 py-2 text-sm font-medium shadow-sm ${tab === t.id ? "bg-[var(--color-burgundy)] text-white" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+              >
+                {t.label}
+              </button>
+              <Help term={t.term}>{t.caption}.</Help>
             </span>
           ))}
         </div>
-      </header>
-
-      <div role="tablist" aria-label="תצוגות" className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <Button key={t.id} role="tab" variant={tab === t.id ? "primary" : "secondary"} aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.label}
-          </Button>
-        ))}
       </div>
 
       {tab === "graph" && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <svg viewBox="0 0 500 500" className="w-full max-w-[520px] rise" role="img" aria-label="גרף ממשקים בין תשתיות">
-            {edges.map((e) => {
-              const A = pos[e.a];
-              const B = pos[e.b];
-              const on = isEdgeOn(e);
-              return (
-                <line
-                  key={`${e.a}-${e.b}`}
-                  x1={A.x}
-                  y1={A.y}
-                  x2={B.x}
-                  y2={B.y}
-                  stroke={on ? "var(--color-burgundy)" : "var(--gray-3)"}
-                  strokeWidth={on ? 3 : e.declaredBy === "שניהם" ? 1.6 : 1}
-                  strokeDasharray={e.declaredBy === "שניהם" ? undefined : "4 4"}
-                  opacity={focus && focus !== e.a && focus !== e.b && !on ? 0.15 : 1}
-                  className="cursor-pointer"
-                  onClick={() => { setSel([e.a, e.b]); setTriIdx(null); }}
-                />
-              );
-            })}
-            {ids.map((id) => {
-              const p = pos[id];
-              const cat = DOMAIN_CATEGORY[id];
-              const dim = focus && focus !== id && !edges.some((e) => (e.a === focus && e.b === id) || (e.b === focus && e.a === id));
-              return (
-                <g key={id} transform={`translate(${p.x},${p.y})`} opacity={dim ? 0.25 : 1}>
-                  <circle r={18} fill={CATEGORY_COLOR[cat]} />
-                  <text textAnchor="middle" y={4} fontSize={9} fill="#ffffff" pointerEvents="none">{domainName(id).slice(0, 3)}</text>
-                  <text textAnchor="middle" y={36} fontSize={11} fill="var(--gray-5)">{domainName(id)}</text>
-                  <circle
-                    r={24}
-                    fill="transparent"
+        <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+          <div className="space-y-1">
+            <Caption>לחיצה על עיגול מציגה את השכבה ואת ההנחיות שלה. לחיצה על קו מציגה את השילוב בין שתי שכבות.</Caption>
+            <svg viewBox="0 0 520 500" className="mx-auto w-full max-w-[600px]" role="img" aria-label="גרף ממשקים בין תשתיות">
+              {edges.map((e) => {
+                const A = pos[e.a];
+                const B = pos[e.b];
+                const on = (sel && key2(e.a, e.b) === key2(sel[0], sel[1])) || (focus && (e.a === focus || e.b === focus));
+                return (
+                  <line
+                    key={`${e.a}-${e.b}`}
+                    x1={A.x}
+                    y1={A.y}
+                    x2={B.x}
+                    y2={B.y}
+                    stroke={on ? "var(--color-burgundy)" : "var(--gray-3)"}
+                    strokeWidth={on ? 3 : e.declaredBy === "שניהם" ? 1.8 : 1}
+                    strokeDasharray={e.declaredBy === "שניהם" ? undefined : "4 4"}
+                    opacity={(focus || sel) && !on ? 0.15 : 1}
                     className="cursor-pointer"
+                    onClick={() => pickPair(e.a, e.b)}
+                  >
+                    <title>{`${domainName(e.a)} ו${domainName(e.b)}: ${kindLabel(e)}`}</title>
+                  </line>
+                );
+              })}
+              {ids.map((id) => {
+                const p = pos[id];
+                const on = ctx.includes(id);
+                const near = focus ? !!findEdge(focus, id) : sel ? sel.includes(id) : true;
+                return (
+                  <g
+                    key={id}
+                    transform={`translate(${p.x},${p.y})`}
+                    opacity={(focus || sel) && !on && !near ? 0.25 : 1}
+                    className="cursor-pointer outline-none"
                     role="button"
                     tabIndex={0}
                     aria-label={`תחום ${domainName(id)}`}
-                      onClick={() => { setFocus(focus === id ? null : id); setSel(null); setTriIdx(null); }}
-                    onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { setFocus(focus === id ? null : id); setSel(null); setTriIdx(null); } }}
-                  />
-                </g>
-              );
-            })}
-          </svg>
-          {panel}
+                    onClick={() => pickLayer(id)}
+                    onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && pickLayer(id)}
+                  >
+                    <circle r={20} fill={on ? LAYER_COLOR[id] : "#ffffff"} stroke={LAYER_COLOR[id]} strokeWidth={2.5} />
+                    <g transform="translate(-11,-11)">
+                      <LayerIcon id={id} size={22} onDark={on} />
+                    </g>
+                    <text textAnchor="middle" y={37} fontSize={12} fontWeight={on ? 700 : 500} fill="var(--gray-5)" stroke="#ffffff" strokeWidth={4} paintOrder="stroke">{domainName(id)}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <EdgeLegend />
+          </div>
+          <Panel ctx={ctx} findEdge={findEdge} onPickLayer={pickLayer} onPickPair={pickPair} onClear={clear} />
         </div>
       )}
 
       {tab === "table" && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <div className="overflow-x-auto">
-            <table className="text-xs border-collapse">
+        <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+          <div className="space-y-1 overflow-x-auto">
+            <Caption>לחיצה על תא מציגה את השילוב. התא הצבעוני באלכסון (השכבה מול עצמה) פותח את כל ההנחיות של השכבה.</Caption>
+            <table className="border-collapse text-xs">
               <thead>
                 <tr>
-                  <th className="p-1 text-right">תחום</th>
+                  <th className="p-1" />
                   {DOMAINS.map((d) => (
-                    <th key={d.id} className="p-1 align-bottom" title={d.name}>
-                      <span className="inline-block whitespace-nowrap" style={{ writingMode: "sideways-lr" }}>{d.name}</span>
+                    <th key={d.id} className="p-0.5 align-bottom" title={d.name}>
+                      <span className="flex flex-col items-center gap-1">
+                        <span className="whitespace-nowrap font-medium" style={{ writingMode: "sideways-lr" }}>{d.name}</span>
+                        <LayerIcon id={d.id} size={16} />
+                      </span>
                     </th>
                   ))}
                 </tr>
@@ -210,23 +170,47 @@ export function IdealInfra() {
               <tbody>
                 {DOMAINS.map((row) => (
                   <tr key={row.id} className="border-t border-[var(--gray-2)]">
-                    <td className="p-1 font-medium" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[row.id]]}` }}>{row.name}</td>
+                    <th scope="row" className="whitespace-nowrap p-1 text-right font-medium">
+                      <span className="flex items-center gap-1.5">
+                        <LayerIcon id={row.id} size={16} />
+                        {row.name}
+                      </span>
+                    </th>
                     {DOMAINS.map((col) => {
-                      const m = cellMark(row.id, col.id);
-                      const n = ideaCount(row.id, col.id);
-                      const isSel = sel && [row.id, col.id].sort().join("|") === [...sel].sort().join("|");
-                      return (
-                        <td key={col.id} className="p-1 text-center">
-                          {m ? (
+                      if (row.id === col.id) {
+                        const n = ideasFor(row.id).length;
+                        const on = focus === row.id && !sel;
+                        return (
+                          <td key={col.id} className="p-0.5 text-center">
                             <button
-                              className={`inline-flex min-w-8 items-center justify-center gap-0.5 px-1 py-1 ${isSel ? "bg-[var(--color-insight)]" : "hover:bg-[var(--gray-1)]"}`}
-                              aria-label={`${row.name} ו${col.name}: ${m === "הדדי" ? "ממשק הדדי" : "ממשק חד-צדדי"}, ${n} הנחיות`}
-                              title={`${row.name} ו${col.name}: ${m === "הדדי" ? "שני התחומים מצהירים" : "רק אחד מצהיר"}`}
-                              onClick={() => { setSel([row.id, col.id]); setTriIdx(null); }}
+                              type="button"
+                              aria-label={`${row.name}: ההנחיות של השכבה (${n})`}
+                              title={`${row.name}: כל ההנחיות של השכבה`}
+                              onClick={() => pickLayer(row.id)}
+                              className="inline-flex h-7 w-8 items-center justify-center font-bold text-white shadow-sm"
+                              style={{ background: LAYER_COLOR[row.id], outline: on ? "2px solid var(--color-ink)" : undefined }}
+                            >
+                              {n}
+                            </button>
+                          </td>
+                        );
+                      }
+                      const e = findEdge(row.id, col.id);
+                      const n = ideasFor(row.id, col.id).length;
+                      const on = sel && key2(row.id, col.id) === key2(sel[0], sel[1]);
+                      return (
+                        <td key={col.id} className="p-0.5 text-center">
+                          {e ? (
+                            <button
+                              type="button"
+                              className={`inline-flex h-7 w-8 items-center justify-center gap-0.5 ${on ? "bg-[var(--color-insight)]" : "hover:bg-[var(--gray-1)]"}`}
+                              aria-label={`${row.name} ו${col.name}: ${kindLabel(e)}, ${n} הנחיות`}
+                              title={`${row.name} ו${col.name}: ${kindLabel(e)}`}
+                              onClick={() => pickPair(row.id, col.id)}
                             >
                               <span
                                 className="inline-block h-3 w-3"
-                                style={m === "הדדי" ? { background: "var(--color-burgundy)" } : { border: "1.5px solid var(--color-burgundy)" }}
+                                style={e.declaredBy === "שניהם" ? { background: "var(--color-burgundy)" } : { border: "1.5px solid var(--color-burgundy)" }}
                                 aria-hidden="true"
                               />
                               {n > 0 && <span className="text-[10px] font-medium">{n}</span>}
@@ -241,72 +225,344 @@ export function IdealInfra() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[var(--gray-4)]">
-              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 bg-[var(--color-burgundy)]" aria-hidden="true" />ממשק הדדי: שני התחומים מצהירים</span>
-              <span className="flex items-center gap-1"><span className="inline-block h-3 w-3 border-[1.5px] border-[var(--color-burgundy)]" aria-hidden="true" />חד-צדדי: רק אחד מצהיר</span>
-              <span>מספר: הנחיות לשילוב. לחיצה על תא פותחת את הפרטים.</span>
-            </p>
+            <EdgeLegend table />
           </div>
-          {panel}
+          <Panel ctx={ctx} findEdge={findEdge} onPickLayer={pickLayer} onPickPair={pickPair} onClear={clear} />
         </div>
       )}
 
-      {tab === "triangles" && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <div className="space-y-3">
-            <p className="text-sm">שלשה {triIdx === null ? 1 : triIdx + 1} מתוך {tris.length}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" disabled={triIdx === null || triIdx === 0} onClick={() => { setTriIdx((i) => (i ?? 1) - 1); setIdeaIdx(0); setSel(null); }}>הקודמת</Button>
-              <Button variant="secondary" disabled={tris.length === 0 || (triIdx !== null && triIdx >= tris.length - 1)} onClick={() => { setTriIdx((i) => (i === null ? 0 : i + 1)); setIdeaIdx(0); setSel(null); }}>הבאה</Button>
-            </div>
-            {activeTri && <p className="border-r-2 border-[var(--color-burgundy)] pr-3 text-sm">{activeTri.map(domainName).join(" · ")}</p>}
-            {triIdx === null && <p className="text-sm text-[var(--gray-4)]">לחצו "הבאה" כדי להתחיל.</p>}
-          </div>
-          {panel}
-        </div>
+      {tab === "triangles" && tri && (
+        <TriangleView
+          tri={tri}
+          index={triIdx}
+          total={tris.length}
+          findEdge={findEdge}
+          pair={triPair}
+          onPair={setTriPair}
+          onMove={(d) => {
+            setTriIdx((i) => Math.min(Math.max(i + d, 0), tris.length - 1));
+            setTriPair(null);
+          }}
+        />
       )}
 
       {tab === "questions" && (
-        <div className="grid gap-3 md:grid-cols-2">
-          {DOMAINS.map((d) => (
-            <div key={d.id} className="border border-[var(--gray-2)] p-3 text-sm space-y-2" style={{ borderRight: `4px solid ${CATEGORY_COLOR[DOMAIN_CATEGORY[d.id]]}` }}>
-              <div className="font-medium">{d.name}</div>
-              <QA question="שאלות לבדיקה" answer={d.checks.join(", ")} />
-              <QA question="ממשקים שהוצהרו" answer={d.declares.join(", ")} />
-            </div>
-          ))}
+        <div className="space-y-2">
+          <Caption>לכל שכבה: השאלה שצריך לשאול כשבודקים תכנית, והתשובה המוצעת במודל האופטימלי. לחיצה על שם השכבה פותחת אותה במודל.</Caption>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {DOMAINS.map((d) => (
+              <div key={d.id} className="space-y-2 bg-white p-3 text-sm shadow-[0_1px_6px_rgba(0,0,0,0.1)]" style={{ borderRight: `4px solid ${LAYER_COLOR[d.id]}` }}>
+                <a href={`#/?layers=${d.id}`} className="flex items-center gap-1.5 font-bold hover:underline">
+                  <LayerIcon id={d.id} size={18} />
+                  {d.name}
+                </a>
+                {(LAYER_QUESTIONS[d.id] ?? []).map((x) => (
+                  <div key={x.q} className="space-y-0.5">
+                    <p className="font-medium">{x.q}</p>
+                    <p className="text-[var(--gray-5)]">
+                      <span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>
+                      {x.a}
+                    </p>
+                  </div>
+                ))}
+                <p className="text-xs text-[var(--gray-4)]">התחום מצהיר שהוא תלוי ב: {d.declares.join(", ")}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </section>
   );
 }
 
-function IdeaTabs({ ideas, index, onPick, shown }: { ideas: Idea[]; index: number; onPick: (i: number) => void; shown: Idea | undefined }) {
-  if (ideas.length === 0) return <p className="text-sm text-[var(--gray-4)]">אין עדיין הנחיה מנוסחת לשילוב הזה.</p>;
+function EdgeLegend({ table = false }: { table?: boolean }) {
   return (
+    <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[var(--gray-5)]">
+      <span className="flex items-center gap-1">
+        {table ? (
+          <span className="inline-block h-3 w-3 bg-[var(--color-burgundy)]" />
+        ) : (
+          <svg width="28" height="6" aria-hidden="true">
+            <line x1="0" y1="3" x2="28" y2="3" stroke="var(--gray-4)" strokeWidth="2" />
+          </svg>
+        )}
+        ממשק הדדי <Help term="mutual" />
+      </span>
+      <span className="flex items-center gap-1">
+        {table ? (
+          <span className="inline-block h-3 w-3 border-[1.5px] border-[var(--color-burgundy)]" />
+        ) : (
+          <svg width="28" height="6" aria-hidden="true">
+            <line x1="0" y1="3" x2="28" y2="3" stroke="var(--gray-4)" strokeWidth="1.5" strokeDasharray="4 4" />
+          </svg>
+        )}
+        ממשק חד-צדדי <Help term="oneSided" />
+      </span>
+      {table && <span>המספר בתא: כמה הנחיות יש לשילוב.</span>}
+    </div>
+  );
+}
+
+const QAList = ({ layer }: { layer: string }) =>
+  (LAYER_QUESTIONS[layer] ?? []).length === 0 ? null : (
     <div className="space-y-2">
-      <p className="font-medium">הנחיות תכנון ועיצוב ({ideas.length})</p>
-      <div role="tablist" className="flex flex-wrap gap-1">
-        {ideas.map((_, i) => (
-          <button
-            key={i}
-            role="tab"
-            aria-selected={i === index}
-            className={`px-2 py-1 text-xs ${i === index ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "border border-[var(--gray-3)]"}`}
-            onClick={() => onPick(i)}
-          >
-            {i + 1}
-          </button>
+      <p className="flex items-center gap-1 font-medium">
+        שאלות לבדיקת תכנית <Help term="questions" />
+      </p>
+      {LAYER_QUESTIONS[layer].map((x) => (
+        <div key={x.q} className="space-y-0.5 border-r-2 pr-2" style={{ borderColor: LAYER_COLOR[layer] }}>
+          <p className="font-medium">{x.q}</p>
+          <p className="text-[var(--gray-5)]">
+            <span className="text-xs text-[var(--gray-4)]">תשובה מוצעת: </span>
+            {x.a}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+
+// פאנל הפרטים: המודל האופטימלי עם השכבות המודגשות, והנחיות בגוף ציווי.
+function Panel({
+  ctx,
+  findEdge,
+  onPickLayer,
+  onPickPair,
+  onClear,
+}: {
+  ctx: string[];
+  findEdge: (a: string, b: string) => Edge | undefined;
+  onPickLayer: (id: string) => void;
+  onPickPair: (a: string, b: string) => void;
+  onClear: () => void;
+}) {
+  const key = ctx.join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const active = useMemo(() => new Set(ctx), [key]);
+  const none = useMemo(() => new Set<string>(), []);
+  if (ctx.length === 0) {
+    return (
+      <aside className="space-y-2 bg-[var(--gray-1)] p-4 text-sm lg:sticky lg:top-4 lg:self-start">
+        <p className="font-medium">בחרו שכבה או שילוב.</p>
+        <p className="text-[var(--gray-4)]">כאן יופיעו המודל האופטימלי, כשהשכבות שבחרתם מודגשות בו, וההנחיות לתכנון.</p>
+        <p className="text-[var(--gray-4)]">
+          שאלה טובה להתחלה: <strong>מה הכבאות צריכה מהדרכים?</strong> לחצו על הקו שבין שתיהן.
+        </p>
+      </aside>
+    );
+  }
+  const [a, b] = ctx;
+  const e = b ? findEdge(a, b) : undefined;
+  const list = b ? ideasFor(a, b) : ideasFor(a);
+  const neighbors = !b ? DOMAINS.map((d) => d.id).filter((id) => id !== a && findEdge(a, id)) : [];
+  return (
+    <aside className="space-y-3 bg-white p-4 text-sm shadow-[0_1px_8px_rgba(0,0,0,0.1)] lg:sticky lg:top-4 lg:self-start" aria-live="polite" style={{ borderRight: `4px solid ${LAYER_COLOR[a]}` }}>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="flex flex-wrap items-center gap-1.5 text-lg font-bold">
+          <LayerIcon id={a} size={22} />
+          {domainName(a)}
+          {b && (
+            <>
+              <span className="font-normal text-[var(--gray-4)]">ו</span>
+              <LayerIcon id={b} size={22} />
+              {domainName(b)}
+            </>
+          )}
+        </h2>
+        <button type="button" onClick={onClear} className="bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">
+          נקה בחירה
+        </button>
+      </div>
+      {b && (
+        <p className="flex flex-wrap items-center gap-1">
+          <span className="insight">{kindLabel(e)}.</span>
+          {e && <Help term={e.declaredBy === "שניהם" ? "mutual" : "oneSided"} />}
+          {e?.declaredBy === "אחד" && <span className="text-[var(--gray-5)]">כדאי לוודא שהצד השני יודע על התלות.</span>}
+        </p>
+      )}
+      <div className="h-[220px] bg-white shadow-[inset_0_0_0_1px_var(--gray-2)]">
+        <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} />
+      </div>
+      <Caption>הכפתור פותח את המודל המלא, עם המדידה של כל הנחיה:</Caption>
+      <a href={`#/?layers=${ctx.join(",")}`} className="block bg-[var(--color-burgundy)] px-4 py-2 text-center text-sm font-medium text-white shadow-sm">
+        הצג במודל האופטימלי
+      </a>
+      <div className="space-y-2">
+        <p className="flex items-center gap-1 font-medium">
+          הנחיות ({list.length}) <Help term="guideline" />
+        </p>
+        {list.length === 0 && <p className="text-[var(--gray-4)]">אין עדיין הנחיה מנוסחת לשילוב הזה.</p>}
+        {list.map((i) => (
+          <IdeaCard key={i.id} idea={i} focus={b ? undefined : a} />
         ))}
       </div>
-      {shown && (
-        <div className="space-y-1 border-t border-[var(--gray-2)] pt-2">
-          <p><span className="insight">{shown.directive}</span></p>
-          <p className="text-xs text-[var(--gray-4)]">{shown.rationale}</p>
-          <p className="text-xs"><span className="insight">לאימות:</span> {shown.verify}</p>
-          {shown.kind === "text" && shown.note && <p className="text-xs text-[var(--gray-4)]">{shown.note}</p>}
+      {!b && <QAList layer={a} />}
+      {neighbors.length > 0 && (
+        <div className="space-y-1">
+          <p className="font-medium">מחוברת אל {neighbors.length} שכבות</p>
+          <Caption>לחיצה על שכבה מציגה את השילוב איתה.</Caption>
+          <div className="flex flex-wrap gap-1">
+            {neighbors.map((n) => (
+              <button key={n} type="button" onClick={() => onPickPair(a, n)} className="flex items-center gap-1 bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">
+                <LayerIcon id={n} size={14} />
+                {domainName(n)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
+      {b && (
+        <div className="space-y-1">
+          <Caption>או פתחו אחת מהשכבות לבד:</Caption>
+          <div className="flex flex-wrap gap-1">
+            {[a, b].map((n) => (
+              <button key={n} type="button" onClick={() => onPickLayer(n)} className="flex items-center gap-1 bg-[var(--gray-1)] px-2 py-1 text-xs shadow-sm hover:bg-[var(--gray-2)]">
+                <LayerIcon id={n} size={14} />
+                {domainName(n)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function IdeaCard({ idea, focus }: { idea: Idea; focus?: string }) {
+  const other = focus ? (idea.layers[0] === focus ? idea.layers[1] : idea.layers[0]) : null;
+  return (
+    <div className="space-y-1 bg-[var(--gray-1)] p-2">
+      {other && (
+        <p className="flex items-center gap-1 text-xs text-[var(--gray-4)]">
+          <LayerIcon id={other} size={13} />
+          עם {domainName(other)}
+        </p>
+      )}
+      <p className="font-medium">{idea.directive}</p>
+      <p className="text-xs text-[var(--gray-5)]">למה: {idea.rationale}</p>
+      <p className="text-xs">לאימות בשטח: {idea.verify}</p>
+    </div>
+  );
+}
+
+// שלשה על כל המסך: משולש השכבות, ההנחיות לכל צלע, והמודל עם שלוש השכבות מודגשות.
+function TriangleView({
+  tri,
+  index,
+  total,
+  findEdge,
+  pair,
+  onPair,
+  onMove,
+}: {
+  tri: [string, string, string];
+  index: number;
+  total: number;
+  findEdge: (a: string, b: string) => Edge | undefined;
+  pair: [string, string] | null;
+  onPair: (p: [string, string] | null) => void;
+  onMove: (d: number) => void;
+}) {
+  const P: Record<string, { x: number; y: number }> = {
+    [tri[0]]: { x: 300, y: 70 },
+    [tri[1]]: { x: 100, y: 390 },
+    [tri[2]]: { x: 500, y: 390 },
+  };
+  const pairs: [string, string][] = [
+    [tri[0], tri[1]],
+    [tri[1], tri[2]],
+    [tri[0], tri[2]],
+  ];
+  const key = (pair ?? tri).join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const active = useMemo(() => new Set(pair ?? tri), [key]);
+  const none = useMemo(() => new Set<string>(), []);
+  const isOn = (p: [string, string]) => !!pair && key2(p[0], p[1]) === key2(pair[0], pair[1]);
+  const all = pairs.flatMap((p) => ideasFor(p[0], p[1]));
+
+  const node = (id: string): ReactNode => (
+    <g key={id} transform={`translate(${P[id].x},${P[id].y})`}>
+      <circle r={44} fill="#ffffff" stroke={LAYER_COLOR[id]} strokeWidth={4} />
+      <g transform="translate(-20,-20)">
+        <LayerIcon id={id} size={40} />
+      </g>
+      <text y={72} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--gray-5)" stroke="#ffffff" strokeWidth={6} paintOrder="stroke">
+        {domainName(id)}
+      </text>
+    </g>
+  );
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="flex items-center gap-1 text-sm font-medium">
+          שלשה {index + 1} מתוך {total} <Help term="triangle" />
+        </p>
+        <button type="button" disabled={index === 0} onClick={() => onMove(-1)} className="bg-[var(--gray-1)] px-4 py-2 text-sm shadow-sm hover:bg-[var(--gray-2)] disabled:opacity-40">
+          הקודמת
+        </button>
+        <button type="button" disabled={index >= total - 1} onClick={() => onMove(1)} className="bg-[var(--gray-1)] px-4 py-2 text-sm shadow-sm hover:bg-[var(--gray-2)] disabled:opacity-40">
+          הבאה
+        </button>
+        <Caption>"הבאה" ו"הקודמת" עוברות בין השלשות. לחיצה על צלע או על כרטיס מתמקדת בזוג אחד.</Caption>
+      </div>
+      <p className="text-base">
+        <span className="insight">{tri.map(domainName).join(", ")}: כל אחת תלויה בשתיים האחרות.</span> שינוי באחת מחייב לבדוק את שתיהן. בשלשה יש {all.length} הנחיות.
+      </p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-3 xl:grid-cols-[1.1fr_1fr]">
+          <svg viewBox="0 0 600 480" className="mx-auto max-h-[52vh] w-full" role="img" aria-label={`משולש: ${tri.map(domainName).join(", ")}`}>
+            {pairs.map((p) => {
+              const e = findEdge(p[0], p[1]);
+              const A = P[p[0]];
+              const B = P[p[1]];
+              const n = ideasFor(p[0], p[1]).length;
+              const mx = (A.x + B.x) / 2;
+              const my = (A.y + B.y) / 2;
+              const on = isOn(p);
+              return (
+                <g key={key2(p[0], p[1])} className="cursor-pointer" onClick={() => onPair(on ? null : p)} role="button" aria-label={`צלע: ${domainName(p[0])} ו${domainName(p[1])}`}>
+                  <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={on ? "var(--color-burgundy)" : "var(--gray-3)"} strokeWidth={on ? 7 : e?.declaredBy === "שניהם" ? 4 : 2.5} strokeDasharray={e?.declaredBy === "שניהם" ? undefined : "10 8"} />
+                  <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="transparent" strokeWidth={30} />
+                  <rect x={mx - 78} y={my - 18} width={156} height={36} fill={on ? "var(--color-insight)" : "#ffffff"} stroke="var(--gray-2)" />
+                  <text x={mx} y={my + 6} textAnchor="middle" fontSize={15} fill="var(--gray-5)">{`${kindLabel(e).replace("ממשק ", "")}, ${n} הנחיות`}</text>
+                </g>
+              );
+            })}
+            {tri.map(node)}
+          </svg>
+          <div className="grid gap-2">
+            {pairs.map((p) => {
+              const on = isOn(p);
+              const list = ideasFor(p[0], p[1]);
+              return (
+                <button
+                  key={key2(p[0], p[1])}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onPair(on ? null : p)}
+                  className={`space-y-1 p-3 text-right text-sm shadow-sm ${on ? "bg-[var(--color-insight)]" : "bg-[var(--gray-1)] hover:bg-[var(--gray-2)]"}`}
+                >
+                  <span className="flex flex-wrap items-center gap-1 font-bold">
+                    <LayerIcon id={p[0]} size={16} />
+                    <LayerIcon id={p[1]} size={16} />
+                    {domainName(p[0])} ו{domainName(p[1])}
+                  </span>
+                  {list.length === 0 ? <span className="block text-[var(--gray-4)]">אין עדיין הנחיה מנוסחת.</span> : list.map((i) => <span key={i.id} className="block">{i.directive}</span>)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Caption>{pair ? `במודל: ${domainName(pair[0])} ו${domainName(pair[1])}. לחיצה נוספת על הזוג מחזירה לשלשה.` : "במודל: שלוש השכבות מודגשות. גררו כדי לסובב."}</Caption>
+          <div className="relative h-[58vh] min-h-[360px] bg-white shadow-[0_1px_8px_rgba(0,0,0,0.12)]">
+            <OptimalScene objects={OPTIMAL_OBJECTS} activeLayers={active} activeObjects={none} view="iso" onPick={() => undefined} />
+          </div>
+          <a href={`#/?layers=${(pair ?? tri).slice(0, 2).join(",")}`} className="inline-block bg-[var(--color-burgundy)] px-4 py-2 text-sm font-medium text-white shadow-sm">
+            פתח במודל האופטימלי, עם המדידה של כל הנחיה
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

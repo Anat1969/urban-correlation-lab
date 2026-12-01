@@ -3,25 +3,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { OptimalObject } from "../data/optimal-model";
 
-// צבע לכל שכבה: גוון אחד לשכבה, באותה משפחה של הקטגוריה (infra-visual).
-export const LAYER_COLOR: Record<string, string> = {
-  arch: "#6d1a2b",
-  plan: "#a04a5c",
-  prop: "#c98a96",
-  lic: "#d9b3ba",
-  land: "#2f6b3a",
-  env: "#7aa36b",
-  roads: "#3a3a3a",
-  fire: "#d7261e",
-  sanit: "#7a6a55",
-  maint: "#5c5c5c",
-  drain: "#4f9ad0",
-  water: "#1d5fa8",
-  sewer: "#5b3f8c",
-  light: "#d4a017",
-  power: "#e07b00",
-  edu: "#2a8a8a",
-};
+import { LAYER_COLOR } from "../data/layer-visual";
+
+export { LAYER_COLOR };
 
 export type View = "iso" | "top";
 const CAM: Record<View, { pos: [number, number, number]; target: [number, number, number] }> = {
