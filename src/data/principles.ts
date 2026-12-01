@@ -1,10 +1,13 @@
 // שכבת "עקרונות מנחים": מסגרות רוחביות שמחייבות כמה שכבות לתאם זו עם זו.
 // מקור: המסמך "הקשרים שהאפליקציה עוד לא מכירה" (01.12.2026), המלצה 1.
-// רמת ידע: המקורות המשפטיים והתקניים מצוטטים מהמסמך, ולא אומתו מול נוסח התקן או החוק.
+// רמת ידע: כל מקור נבדק ברשת (01.12.2026), ולכל אחד מעמד: אומת, אומת חלקית או לא נמצא.
 // חברות בשכבה שאינה כתובה במסמך מסומנת "פרשנות".
 import { DOMAINS } from "./infra";
 
 export type Member = { layer: string; role: string; basis: "מקור" | "פרשנות" };
+// אימות מקור, 01.12.2026: חיפוש ברשת מול גוף התקינה, הכנסת או אתר ממשלתי.
+export type Verdict = "אומת" | "אומת חלקית" | "לא נמצא";
+export type Source = { name: string; verdict: Verdict; note: string; url?: string };
 export type Principle = {
   id: string;
   name: string;
@@ -15,8 +18,7 @@ export type Principle = {
   lead?: string; // שכבה מובילה, כשיש
   question: string; // השאלה שהמתכנן חייב לענות עליה
   answer: string; // תשובה מוצעת במודל האופטימלי
-  source: string;
-  sourceStatus: string;
+  sources: Source[];
 };
 
 const ALL = DOMAINS.map((d) => d.id);
@@ -36,8 +38,11 @@ export const PRINCIPLES: Principle[] = [
     ],
     question: "האם העיצוב הציבורי נבדק לפי ארבעת רכיבי CPTED?",
     answer: "במודל: הכניסה והחזית הפעילה פונות לרחוב, התאורה בין העצים כך שהצמרות לא חוסמות את האור, והגדר החיה מסמנת את גבול החצר.",
-    source: "BS 8220 (2000); הנחיות מינהל התכנון (2021)",
-    sourceStatus: "מצוטט מהמסמך, לא אומת מול הנוסח",
+    sources: [
+      { name: "BS 8220-1:2000", verdict: "אומת", note: "מדריך בריטי לאבטחת מבנים מפני פשיעה. הקשר ל-CPTED הוא פרשנות.", url: "https://knowledge.bsigroup.com/products/guide-for-security-of-buildings-against-crime-dwellings" },
+      { name: "CEN/TS 14383-2:2022", verdict: "אומת", note: "התקן האירופי הקרוב ביותר ל-CPTED: מניעת פשיעה בתכנון עירוני ובעיצוב מבנים.", url: "https://standardsdevelopment.bsigroup.com/committees/50001843" },
+      { name: "הנחיות מינהל התכנון (2021)", verdict: "לא נמצא", note: "לא נמצא מסמך בשם הזה." },
+    ],
   },
   {
     id: "access",
@@ -56,8 +61,9 @@ export const PRINCIPLES: Principle[] = [
     ],
     question: "האם תיאום הנגישות נעשה עם כל שבע השכבות?",
     answer: "במודל: מסלול הליכה רציף ומוצל לאורך הרחוב, מעבר חציה מסומן, ומכסים בשולי המדרכה שלא חוסמים את המסלול.",
-    source: "ת\"י 1918",
-    sourceStatus: "מצוטט מהמסמך, לא אומת מול הנוסח",
+    sources: [
+      { name: "ת\"י 1918, סדרה רב-חלקית", verdict: "אומת", note: "חלק 1 עקרונות, חלק 2 מחוץ לבניין, חלק 3 בתוך הבניין, חלקים 4 עד 6. המיפוי לשבע שכבות הוא פרשנות של המסמך.", url: "https://www.sii.org.il/lobby/standardization/standard-page?id=5500" },
+    ],
   },
   {
     id: "lifecycle",
@@ -73,8 +79,9 @@ export const PRINCIPLES: Principle[] = [
     lead: "maint",
     question: "האם תקציב התחזוקה תוכנן כחלק מהתכנון של כל שכבה?",
     answer: "במודל: כל מכסה נגיש בלי לפרק מדרכה או נטיעה, ועמודי התאורה ניתנים להחלפה בלי לחסום את המסלול.",
-    source: "ISO 55000 (2014, עודכן 2024)",
-    sourceStatus: "מצוטט מהמסמך, לא אומת מול הנוסח",
+    sources: [
+      { name: "ISO 55000:2024", verdict: "אומת", note: "מהדורה 2, יולי 2024, מחליפה את 2014. דרישת עלות מחזור חיים לא נבדקה בנוסח המלא.", url: "https://www.iso.org/standard/83053.html" },
+    ],
   },
   {
     id: "air",
@@ -89,8 +96,10 @@ export const PRINCIPLES: Principle[] = [
     ],
     question: "האם מיקום מוסד החינוך נבדק לאיכות אוויר?",
     answer: "במודל: מגרש המשחקים בחצר, 15 מ' לפחות מהמסעה (הנחה), מאחורי גדר חיה.",
-    source: "חוק אוויר נקי (2008); ת\"י 3764",
-    sourceStatus: "מצוטט מהמסמך, לא אומת מול הנוסח",
+    sources: [
+      { name: "חוק אוויר נקי, התשס\"ח-2008", verdict: "אומת חלקית", note: "החוק קיים ובתוקף מ-2011. הוראה ספציפית על מוסדות חינוך ליד כביש לא נמצאה.", url: "https://www.kolzchut.org.il/he/חוק_אוויר_נקי" },
+      { name: "ת\"י 3764", verdict: "לא נמצא", note: "לא נמצא תקן ישראלי במספר הזה." },
+    ],
   },
 ];
 

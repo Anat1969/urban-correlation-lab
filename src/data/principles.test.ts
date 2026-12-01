@@ -17,7 +17,13 @@ describe("עקרונות מנחים", () => {
     expect(PRINCIPLES.map((p) => p.members.length)).toEqual([4, 7, 16, 3]);
     expect(PRINCIPLES[3].members.filter((m) => m.basis === "פרשנות").map((m) => m.layer)).toEqual(["roads"]);
   });
-  it("לכל עיקרון מקור, ומעמד המקור מסומן כלא מאומת", () => {
-    for (const p of PRINCIPLES) expect(p.sourceStatus).toContain("לא אומת");
+  it("לכל עיקרון מקור אחד לפחות, ולכל מקור מעמד אימות", () => {
+    for (const p of PRINCIPLES) {
+      expect(p.sources.length).toBeGreaterThan(0);
+      for (const s of p.sources) expect(["אומת", "אומת חלקית", "לא נמצא"]).toContain(s.verdict);
+    }
+  });
+  it("מקור שאומת מגיע עם קישור", () => {
+    for (const p of PRINCIPLES) for (const s of p.sources) if (s.verdict !== "לא נמצא") expect(s.url, s.name).toMatch(/^https:/);
   });
 });
