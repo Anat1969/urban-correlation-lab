@@ -52,7 +52,7 @@ export function Cover() {
               {shared ? "הקישור הועתק" : "שיתוף"}
             </button>
             <a href="/media/course.mp4" target="_blank" rel="noreferrer" className="px-3 py-3 text-base underline underline-offset-4">
-              הסרטון המלא לקורס, 4 דקות
+              הסרטון המלא לקורס, 2 דקות
             </a>
           </div>
           <dl className="grid gap-3 md:grid-cols-3">
